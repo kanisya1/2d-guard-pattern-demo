@@ -33,6 +33,25 @@ export function drawPlayer(ctx, player, time) {
   ctx.save();
   ctx.translate(player.x, player.y);
 
+  // Soft ambient stealth light pool around player
+  const lightGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, 62);
+  lightGrad.addColorStop(0, player.isCrouching ? 'rgba(45, 212, 191, 0.14)' : 'rgba(52, 211, 153, 0.16)');
+  lightGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+  ctx.fillStyle = lightGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 62, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle footstep ripple when walking fast
+  if (player.isMoving && !player.isCrouching) {
+    const ripplePhase = (time * 3.2) % 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, player.radius + ripplePhase * 18, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - ripplePhase) * 0.24})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
   // Ground shadow
   ctx.beginPath();
   ctx.arc(0, 3, player.radius + 2, 0, Math.PI * 2);

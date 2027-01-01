@@ -67,7 +67,11 @@ function updateGuard(guard, dt) {
   const dy = target.y - guard.y;
   const dist = Math.hypot(dx, dy);
 
-  if (dist <= guard.speed * dt + 1.5) {
+  const moveSpeed = dist < 42
+    ? Math.max(guard.speed * 0.42, guard.speed * (dist / 42))
+    : guard.speed;
+
+  if (dist <= moveSpeed * dt + 1.5) {
     guard.x = target.x;
     guard.y = target.y;
     const waitTime = target.wait ?? guard.defaultWait;
@@ -77,14 +81,14 @@ function updateGuard(guard, dt) {
     return;
   }
 
-  const moveX = (dx / dist) * guard.speed * dt;
-  const moveY = (dy / dist) * guard.speed * dt;
+  const moveX = (dx / dist) * moveSpeed * dt;
+  const moveY = (dy / dist) * moveSpeed * dt;
   guard.x += moveX;
   guard.y += moveY;
 
   // Keep facing aligned to travel direction and animate walking stride
   guard.angle = Math.atan2(dy, dx);
-  guard.stride += dt * 9.5;
+  guard.stride += dt * (moveSpeed / guard.speed) * 9.5;
 }
 
 /**

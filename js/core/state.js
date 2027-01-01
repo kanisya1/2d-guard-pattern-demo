@@ -2,6 +2,7 @@ import { GAME_STATE } from './config.js';
 import { LEVELS, getLevelById } from './levels.js';
 import { createPlayer } from '../entities/player.js';
 import { createGuard } from '../entities/guard.js';
+import { createSecurityCamera } from '../entities/camera.js';
 
 /**
  * Creates the centralized runtime state object for the game.
@@ -42,6 +43,7 @@ export function createGameState() {
     entities: {
       player: null,
       guards: [],
+      cameras: [],
       obstacles: [],
       doors: [],
       movingBarriers: [],
@@ -101,6 +103,7 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.floatingTexts = [];
   state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
   state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
+  state.entities.cameras = (level.securityCameras || []).map((def) => createSecurityCamera(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
   state.entities.doors = (level.doors || []).map((door) => ({ ...door, open: Boolean(door.open) }));
   state.entities.movingBarriers = (level.movingBarriers || []).map((b) => ({

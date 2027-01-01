@@ -84,6 +84,10 @@ export const LEVELS = Object.freeze([
       { x: 1042, y: 238, w: 18, h: 142, open: false, requiresObjectives: true },
     ]),
     exit: Object.freeze({ x: 1110, y: 252, w: 80, h: 114, label: 'EXIT' }),
+    securityCameras: Object.freeze([
+      { id: 'CAM-1', x: 370, y: 174, baseAngle: Math.PI * 0.25, sweepSpan: 0.9, sweepSpeed: 0.7, phase: 0, range: 160 },
+      { id: 'CAM-2', x: 1022, y: 130, baseAngle: Math.PI * 0.78, sweepSpan: 0.85, sweepSpeed: 0.6, phase: 1.5, range: 165 },
+    ]),
     movingBarriers: Object.freeze([
       {
         id: 'B-01',
@@ -228,6 +232,10 @@ export const LEVELS = Object.freeze([
       { x: 1080, y: 330, w: 18, h: 170, open: false, requiresObjectives: true },
     ]),
     exit: Object.freeze({ x: 1142, y: 538, w: 68, h: 106, label: 'EXIT' }),
+    securityCameras: Object.freeze([
+      { id: 'CAM-1', x: 684, y: 92, baseAngle: Math.PI * 0.55, sweepSpan: 1.0, sweepSpeed: 0.75, phase: 0.4, range: 165 },
+      { id: 'CAM-2', x: 1188, y: 112, baseAngle: Math.PI * 0.8, sweepSpan: 0.9, sweepSpeed: 0.65, phase: 2.1, range: 160 },
+    ]),
     obstacles: Object.freeze([
       { x: 220, y: 68, w: 46, h: 230, label: 'GATE' },
       { x: 220, y: 410, w: 200, h: 48, label: 'WALL' },
@@ -319,6 +327,11 @@ export const LEVELS = Object.freeze([
       { x: 1040, y: 290, w: 18, h: 152, open: false, requiresObjectives: true },
     ]),
     exit: Object.freeze({ x: 1142, y: 316, w: 68, h: 100, label: 'EXIT' }),
+    securityCameras: Object.freeze([
+      { id: 'CAM-1', x: 495, y: 92, baseAngle: Math.PI * 0.5, sweepSpan: 1.1, sweepSpeed: 0.8, phase: 0, range: 155 },
+      { id: 'CAM-2', x: 785, y: 92, baseAngle: Math.PI * 0.5, sweepSpan: 1.1, sweepSpeed: 0.78, phase: 1.8, range: 155 },
+      { id: 'CAM-3', x: 1196, y: 110, baseAngle: Math.PI * 0.78, sweepSpan: 0.95, sweepSpeed: 0.72, phase: 0.9, range: 170 },
+    ]),
     obstacles: Object.freeze([
       { x: 240, y: 160, w: 140, h: 90, label: 'NODE 1' },
       { x: 240, y: 482, w: 140, h: 90, label: 'NODE 2' },

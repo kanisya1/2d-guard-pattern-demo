@@ -169,7 +169,7 @@ export function drawGuardPatrolRoute(ctx, guard) {
  */
 export function drawGuardVision(ctx, guard, obstacles) {
   const halfFov = guard.visionFov / 2;
-  const rays = 36;
+  const rays = 28;
   const startAngle = guard.angle - halfFov;
   const step = guard.visionFov / rays;
   const alert = guard.alertLevel;

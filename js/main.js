@@ -16,6 +16,7 @@ import { updateGuardPatrols } from './systems/patrol.js';
 import { updateDetection } from './systems/detection.js';
 import { updateObjectivesAndExit, updateFloatingTexts } from './systems/objectives.js';
 import { updateShiftingGeometry } from './systems/geometry.js';
+import { updateSecurityCameras } from './entities/camera.js';
 import { getSolidColliders, resolveEntityCollisions } from './systems/collision.js';
 import { ARENA_BOUNDS } from './core/levels.js';
 
@@ -169,6 +170,7 @@ function bootstrap() {
     // Continuous ambient animations for the security-facility theme
     state.ambientTime += dt;
     updateParticles(dt);
+    updateSecurityCameras(state.entities.cameras, state.ambientTime);
 
     if (state.mode === GAME_STATE.PLAYING) {
       state.elapsedTime += dt;

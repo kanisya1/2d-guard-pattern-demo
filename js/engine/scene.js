@@ -15,7 +15,36 @@ import {
   drawObjective,
   drawShiftingPassage,
 } from '../entities/environment.js';
+import { drawSecurityCamera } from '../entities/camera.js';
 import { getSolidColliders } from '../systems/collision.js';
+
+// Offscreen cache for static arena floor + blueprint grid (60fps optimization)
+let arenaGridCache = null;
+
+function getArenaGridCache() {
+  if (arenaGridCache) return arenaGridCache;
+
+  const { w, h } = ARENA_BOUNDS;
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+
+  // Base surface with subtle radial ambient lighting
+  octx.fillStyle = PALETTE.arenaFill;
+  octx.fillRect(0, 0, w, h);
+
+  const glow = octx.createRadialGradient(w * 0.5, h * 0.5, 60, w * 0.5, h * 0.5, w * 0.65);
+  glow.addColorStop(0, 'rgba(56, 189, 248, 0.06)');
+  glow.addColorStop(1, 'rgba(3, 7, 18, 0.35)');
+  octx.fillStyle = glow;
+  octx.fillRect(0, 0, w, h);
+
+  drawGrid(octx, 0, 0, w, h, GAME_CONFIG.gridSize);
+
+  arenaGridCache = off;
+  return off;
+}
 
 /**
  * Renders the animated dark security-facility backdrop and mission arena shell.
@@ -136,12 +165,8 @@ function renderMissionArena(ctx, width, height, state) {
   const centerY = arenaY + arenaH / 2;
   const level = getSelectedLevel(state);
 
-  // Arena surface
-  ctx.fillStyle = PALETTE.arenaFill;
-  ctx.fillRect(arenaX, arenaY, arenaW, arenaH);
-
-  // Tactical grid inside arena
-  drawGrid(ctx, arenaX, arenaY, arenaW, arenaH, GAME_CONFIG.gridSize);
+  // Blit cached static arena surface + blueprint grid (avoids redrawing grid lines each frame)
+  ctx.drawImage(getArenaGridCache(), arenaX, arenaY);
 
   // Subtle floorplan ambient particles
   drawParticles(ctx, state.particles);
@@ -188,6 +213,11 @@ function renderMissionArena(ctx, width, height, state) {
   const colliders = getSolidColliders(state);
   for (const guard of state.entities.guards) {
     drawGuardVision(ctx, guard, colliders);
+  }
+
+  // Ambient sweeping overhead security cameras
+  for (const cam of state.entities.cameras || []) {
+    drawSecurityCamera(ctx, cam, colliders, state.ambientTime);
   }
 
   // Facility obstacles / interior walls
