@@ -1,6 +1,7 @@
 import { GAME_STATE } from './config.js';
 import { LEVELS, getLevelById } from './levels.js';
 import { createPlayer } from '../entities/player.js';
+import { createGuard } from '../entities/guard.js';
 
 /**
  * Creates the centralized runtime state object for the game.
@@ -65,7 +66,7 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.mode = targetMode;
   state.elapsedTime = 0;
   state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
-  state.entities.guards = [];
+  state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
   state.entities.objectives = [];
 }

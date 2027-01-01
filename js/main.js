@@ -11,6 +11,7 @@ import { createRenderer } from './engine/renderer.js';
 import { renderScene } from './engine/scene.js';
 import { createHudController } from './ui/hud.js';
 import { updatePlayerMovement } from './systems/movement.js';
+import { updateGuardPatrols } from './systems/patrol.js';
 
 /**
  * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
@@ -142,6 +143,7 @@ function bootstrap() {
       state.elapsedTime += dt;
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
       updatePlayerMovement(state, input, dt);
+      updateGuardPatrols(state, dt);
     } else if (state.mode !== GAME_STATE.PAUSED) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }

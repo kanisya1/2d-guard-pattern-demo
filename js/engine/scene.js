@@ -2,6 +2,7 @@ import { GAME_CONFIG, GAME_STATE, PALETTE } from '../core/config.js';
 import { ARENA_BOUNDS } from '../core/levels.js';
 import { getSelectedLevel } from '../core/state.js';
 import { drawPlayer } from '../entities/player.js';
+import { drawGuard, drawGuardPatrolRoute, drawGuardVision } from '../entities/guard.js';
 
 /**
  * Renders the animated dark security-facility backdrop and mission arena shell.
@@ -157,12 +158,27 @@ function renderMissionArena(ctx, width, height, state) {
   // Player spawn pad marker
   drawSpawnMarker(ctx, level.playerSpawn.x, level.playerSpawn.y, level.accent);
 
+  // Guard patrol route overlays (dashed lines & waypoints)
+  for (const guard of state.entities.guards) {
+    drawGuardPatrolRoute(ctx, guard);
+  }
+
+  // Raycast-clipped guard vision cones (stop at walls/obstacles)
+  for (const guard of state.entities.guards) {
+    drawGuardVision(ctx, guard, state.entities.obstacles);
+  }
+
   // Facility obstacles / interior walls
   drawObstacles(ctx, state.entities.obstacles);
 
   // Render player operative
   if (state.entities.player) {
     drawPlayer(ctx, state.entities.player, state.ambientTime);
+  }
+
+  // Render animated security guards on top
+  for (const guard of state.entities.guards) {
+    drawGuard(ctx, guard, state.ambientTime);
   }
 
   // Arena border and corner brackets
