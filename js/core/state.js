@@ -3,14 +3,17 @@ import { LEVELS, getLevelById } from './levels.js';
 import { createPlayer } from '../entities/player.js';
 import { createGuard } from '../entities/guard.js';
 import { createSecurityCamera } from '../entities/camera.js';
+import { loadProgression, isLevelUnlocked } from './progression.js';
 
 /**
  * Creates the centralized runtime state object for the game.
  */
 export function createGameState() {
+  const progression = loadProgression();
   return {
     mode: GAME_STATE.MENU,
     selectedLevelId: LEVELS[0].id,
+    progression,
     elapsedTime: 0,
     timeRemaining: null,
     hasTimer: false,
@@ -27,7 +30,7 @@ export function createGameState() {
     objectivesTotal: 0,
     exitUnlocked: false,
     score: 0,
-    totalScore: 0,
+    totalScore: progression.totalScore,
     scoreBreakdown: null,
     floatingTexts: [],
     fps: 0,
@@ -75,9 +78,11 @@ export function getSelectedLevel(state) {
 
 export function selectLevel(state, levelId) {
   const found = LEVELS.find((lvl) => lvl.id === levelId);
-  if (found) {
+  if (found && isLevelUnlocked(state.progression, found.id)) {
     state.selectedLevelId = found.id;
+    return true;
   }
+  return false;
 }
 
 /**

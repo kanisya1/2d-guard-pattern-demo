@@ -6,6 +6,7 @@ import {
   selectLevel,
   setGameMode,
 } from './core/state.js';
+import { resetProgression } from './core/progression.js';
 import { createInputManager } from './core/input.js';
 import { createGameLoop } from './core/loop.js';
 import { createRenderer } from './engine/renderer.js';
@@ -133,9 +134,15 @@ function bootstrap() {
   hud.sync(state);
     },
     onSelectLevel(levelId) {
-      selectLevel(state, levelId);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      if (selectLevel(state, levelId)) {
+        hud.sync(state);
+      }
+    },
+    onResetProgress() {
+      state.progression = resetProgression();
+      state.selectedLevelId = LEVELS[0].id;
+      state.totalScore = 0;
+      hud.sync(state);
     },
   });
 

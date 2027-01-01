@@ -1,4 +1,5 @@
 import { GAME_STATE } from '../core/config.js';
+import { recordLevelCompletion } from '../core/progression.js';
 
 const OBJECTIVE_POINTS = 100;
 const EXTRACTION_BONUS = 250;
@@ -81,7 +82,8 @@ export function updateObjectivesAndExit(state) {
       const levelTotal = objectiveScore + EXTRACTION_BONUS + stealthBonus + speedBonus;
 
       state.score = levelTotal;
-      state.totalScore += levelTotal;
+      recordLevelCompletion(state.progression, state.selectedLevelId, levelTotal);
+      state.totalScore = state.progression.totalScore;
       state.scoreBreakdown = {
         objectiveScore,
         extractionBonus: EXTRACTION_BONUS,

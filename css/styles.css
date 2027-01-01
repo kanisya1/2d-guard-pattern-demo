@@ -1012,10 +1012,50 @@ kbd {
   flex-wrap: wrap;
 }
 
+.dialog-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .summary-text {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--text-secondary);
+}
+
+/* Locked & Completed Level Cards */
+.level-card.is-locked {
+  cursor: not-allowed;
+  opacity: 0.52;
+  filter: grayscale(0.55);
+}
+
+.level-card.is-locked:hover {
+  transform: none;
+  border-color: var(--border-subtle);
+  background: var(--card-bg);
+}
+
+.level-status-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.level-status-pill.is-cleared {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.level-status-pill.is-locked {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.35);
 }
 
 /* Level Selection Grid */

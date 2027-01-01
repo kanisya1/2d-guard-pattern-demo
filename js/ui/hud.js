@@ -1,6 +1,7 @@
 import { GAME_CONFIG, GAME_STATE } from '../core/config.js';
 import { LEVELS } from '../core/levels.js';
 import { getSelectedLevel } from '../core/state.js';
+import { getBestScore, isLevelCompleted, isLevelUnlocked } from '../core/progression.js';
 
 /**
  * Coordinates the Main Menu, Instructions, Level Selection, Pause overlay,
@@ -65,13 +66,14 @@ export function createHudController(actions) {
       card.innerHTML = `
         <div class="level-card-top">
           <span class="level-code">${level.code}</span>
+          <span class="level-status-pill" data-role="status"></span>
           <span class="level-diff">${level.difficulty}</span>
         </div>
         <h3 class="level-name">${level.name}</h3>
         <p class="level-brief">${level.brief}</p>
         <div class="level-meta">
           <span>GUARDS: ${level.guards}</span>
-          <span>CAMERAS: ${level.cameras}</span>
+          <span data-role="meta-extra">${level.timeLimit ? `LIMIT: ${level.timeLimit}s` : `CAMERAS: ${level.cameras}`}</span>
         </div>
       `;
 
@@ -122,6 +124,7 @@ export function createHudController(actions) {
   // Level Selection buttons
   bindClick('btn-levels-back', actions.onBackToMenu);
   bindClick('btn-deploy-level', actions.onStartMission);
+  bindClick('btn-reset-progress', actions.onResetProgress);
 
   // In-game & Pause buttons
   bindClick('btn-hud-pause', actions.onTogglePause);
@@ -158,15 +161,54 @@ export function createHudController(actions) {
     // Update active sector text everywhere
     const label = `${level.code} — ${level.name.toUpperCase()}`;
     if (menuSelectedEl) menuSelectedEl.textContent = label;
-    if (levelsSummaryEl) levelsSummaryEl.textContent = `Selected: ${level.code} — ${level.name}`;
+    if (levelsSummaryEl) {
+      levelsSummaryEl.textContent = `Selected: ${level.code} — ${level.name}  •  TOTAL: ${state.totalScore || 0} PTS`;
+    }
     if (pauseSectorEl) pauseSectorEl.textContent = `${level.code} — ${level.name}`;
     if (hudSectorEl) hudSectorEl.textContent = level.code;
 
-    // Highlight selected level card
-    for (const [levelId, btn] of cardButtons.entries()) {
-      const selected = levelId === state.selectedLevelId;
+    // Highlight selected level card and update locked/cleared/best score badges
+    const prog = state.progression;
+    for (const levelItem of LEVELS) {
+      const btn = cardButtons.get(levelItem.id);
+      if (!btn) continue;
+      const unlocked = isLevelUnlocked(prog, levelItem.id);
+      const completed = isLevelCompleted(prog, levelItem.id);
+      const best = getBestScore(prog, levelItem.id);
+      const selected = levelItem.id === state.selectedLevelId;
+
       btn.classList.toggle('is-selected', selected);
+      btn.classList.toggle('is-locked', !unlocked);
+      btn.disabled = !unlocked;
       btn.setAttribute('aria-pressed', String(selected));
+      btn.title = unlocked ? levelItem.name : 'Complete previous sector to unlock';
+
+      const statusPill = btn.querySelector('[data-role="status"]');
+      if (statusPill) {
+        if (!unlocked) {
+          statusPill.textContent = 'LOCKED';
+          statusPill.className = 'level-status-pill is-locked';
+        } else if (completed) {
+          statusPill.textContent = 'CLEARED';
+          statusPill.className = 'level-status-pill is-cleared';
+        } else {
+          statusPill.textContent = '';
+          statusPill.className = 'level-status-pill';
+        }
+      }
+
+      const extraEl = btn.querySelector('[data-role="meta-extra"]');
+      if (extraEl) {
+        if (!unlocked) {
+          extraEl.textContent = 'CLEAR PREV SECTOR';
+        } else if (best > 0) {
+          extraEl.textContent = `BEST: ${best} PTS`;
+        } else {
+          extraEl.textContent = levelItem.timeLimit
+            ? `LIMIT: ${levelItem.timeLimit}s`
+            : `CAMERAS: ${levelItem.cameras}`;
+        }
+      }
     }
 
     // Show/hide screens
