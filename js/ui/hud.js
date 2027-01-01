@@ -18,6 +18,7 @@ export function createHudController(actions) {
   const hudAlertMeterEl = document.getElementById('hud-alert-meter');
   const hudAlertLabelEl = document.getElementById('hud-alert-label');
   const hudAlertFillEl = document.getElementById('hud-alert-fill');
+  const hudStatusMsgEl = document.getElementById('hud-status-message');
   const hudTutorialEl = document.getElementById('hud-tutorial');
   const hudTutorialTextEl = document.getElementById('hud-tutorial-text');
 
@@ -163,15 +164,53 @@ export function createHudController(actions) {
       state.mode === GAME_STATE.COMPLETED;
 
     if (hudTimerEl) {
-      const showTimer = inMission && state.hasTimer;
-      hudTimerEl.classList.toggle('is-hidden', !showTimer);
-      if (showTimer) {
-        const secs = Math.max(0, Math.ceil(state.timeRemaining || 0));
+      hudTimerEl.classList.toggle('is-hidden', !inMission);
+      if (inMission) {
+        const secs = state.hasTimer
+          ? Math.max(0, Math.ceil(state.timeRemaining || 0))
+          : Math.max(0, Math.floor(state.elapsedTime || 0));
         const mm = String(Math.floor(secs / 60)).padStart(2, '0');
         const ss = String(secs % 60).padStart(2, '0');
         hudTimerEl.textContent = `${mm}:${ss}`;
-        hudTimerEl.classList.toggle('is-warning', secs <= 25 && secs > 10);
-        hudTimerEl.classList.toggle('is-critical', secs <= 10);
+        hudTimerEl.classList.toggle('is-warning', state.hasTimer && secs <= 25 && secs > 10);
+        hudTimerEl.classList.toggle('is-critical', state.hasTimer && secs <= 10);
+      }
+    }
+
+    // Contextual live status message: Guard Nearby / Detected / Mission Completed / Objective Toast
+    if (hudStatusMsgEl) {
+      let msg = '';
+      let tone = 'info';
+
+      if (state.mode === GAME_STATE.CAUGHT) {
+        msg = 'DETECTED — MISSION FAILED';
+        tone = 'danger';
+      } else if (state.mode === GAME_STATE.COMPLETED) {
+        msg = 'MISSION COMPLETED';
+        tone = 'success';
+      } else if (state.mode === GAME_STATE.TIMEOUT) {
+        msg = 'TIME EXPIRED';
+        tone = 'warning';
+      } else if (state.mode === GAME_STATE.PLAYING) {
+        if (state.detectionLevel >= 0.45) {
+          msg = 'DETECTED — BREAK LINE OF SIGHT';
+          tone = 'danger';
+        } else if (state.detectionLevel > 0.06) {
+          msg = 'SPOTTED — TAKE COVER';
+          tone = 'danger';
+        } else if (state.statusToast && state.statusToast.timer > 0) {
+          msg = state.statusToast.text;
+          tone = state.statusToast.tone || 'info';
+        } else if (state.guardNearby) {
+          msg = 'GUARD NEARBY';
+          tone = 'warning';
+        }
+      }
+
+      hudStatusMsgEl.classList.toggle('is-hidden', !msg);
+      if (msg) {
+        hudStatusMsgEl.textContent = msg;
+        hudStatusMsgEl.dataset.tone = tone;
       }
     }
 

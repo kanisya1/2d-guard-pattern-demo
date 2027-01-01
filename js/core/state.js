@@ -16,6 +16,9 @@ export function createGameState() {
     ambientTime: 0,
     detectionLevel: 0,
     peakAlert: 0,
+    guardNearby: false,
+    nearestGuardDist: Infinity,
+    statusToast: null,
     spottedBy: null,
     highestAlertGuard: null,
     alertFlash: 0,
@@ -87,6 +90,9 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.timeRemaining = state.hasTimer ? level.timeLimit : null;
   state.detectionLevel = 0;
   state.peakAlert = 0;
+  state.guardNearby = false;
+  state.nearestGuardDist = Infinity;
+  state.statusToast = null;
   state.spottedBy = null;
   state.highestAlertGuard = null;
   state.alertFlash = 0;

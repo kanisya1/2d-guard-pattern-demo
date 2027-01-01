@@ -30,6 +30,11 @@ export function updateObjectivesAndExit(state) {
         life: 1.4,
         maxLife: 1.4,
       });
+      state.statusToast = {
+        text: `OBJECTIVE SECURED (+${OBJECTIVE_POINTS} PTS)`,
+        tone: 'info',
+        timer: 2.2,
+      };
       changed = true;
     }
   }
@@ -51,6 +56,11 @@ export function updateObjectivesAndExit(state) {
         life: 1.6,
         maxLife: 1.6,
       });
+      state.statusToast = {
+        text: 'EXIT UNLOCKED — REACH EXTRACTION',
+        tone: 'success',
+        timer: 2.8,
+      };
       changed = true;
     }
   }

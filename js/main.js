@@ -174,7 +174,7 @@ function bootstrap() {
       state.elapsedTime += dt;
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
 
-      // Update countdown timer on timed levels (e.g. Level 2)
+      // Update timer (countdown on timed levels, elapsed seconds on untimed levels)
       let timerChanged = false;
       if (state.hasTimer && state.timeRemaining !== null) {
         const prevCeil = Math.ceil(state.timeRemaining);
@@ -187,6 +187,21 @@ function bootstrap() {
           hud.sync(state);
           return;
         }
+      } else {
+        const prevFloor = Math.floor(state.elapsedTime - dt);
+        if (Math.floor(state.elapsedTime) !== prevFloor) {
+          timerChanged = true;
+        }
+      }
+
+      // Tick status toast banner
+      let toastChanged = false;
+      if (state.statusToast && state.statusToast.timer > 0) {
+        state.statusToast.timer -= dt;
+        if (state.statusToast.timer <= 0) {
+          state.statusToast = null;
+          toastChanged = true;
+        }
       }
 
       updateShiftingGeometry(state, dt);
@@ -197,12 +212,15 @@ function bootstrap() {
       updateGuardPatrols(state, dt);
       updateFloatingTexts(state, dt);
       const prevLevel = state.detectionLevel;
+      const prevNearby = state.guardNearby;
       const objChanged = updateObjectivesAndExit(state);
       const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
       if (
         timerChanged ||
+        toastChanged ||
         objChanged ||
         spotted ||
+        state.guardNearby !== prevNearby ||
         Math.abs(state.detectionLevel - prevLevel) > 0.005 ||
         levelNeedsTutorialRefresh(state)
       ) {

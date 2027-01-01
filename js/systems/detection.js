@@ -64,9 +64,11 @@ export function updateDetection(state, dt) {
   let maxAlert = 0;
   let highestGuard = null;
   let spottedNow = false;
+  let nearestDist = Infinity;
 
   for (const guard of guards) {
     const check = canGuardSeePlayer(guard, player, obstacles);
+    if (check.dist < nearestDist) nearestDist = check.dist;
     guard.seesPlayer = check.seen;
     guard.lastSeenAngle = check.angleToPlayer;
 
@@ -102,6 +104,8 @@ export function updateDetection(state, dt) {
 
   state.detectionLevel = maxAlert;
   state.peakAlert = Math.max(state.peakAlert || 0, maxAlert);
+  state.nearestGuardDist = nearestDist;
+  state.guardNearby = nearestDist <= 175;
   state.highestAlertGuard = highestGuard ? highestGuard.id : null;
 
   if (spottedNow) {
