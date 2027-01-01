@@ -8,6 +8,8 @@ import {
   drawGuardPatrolRoute,
   drawGuardVision,
 } from '../entities/guard.js';
+import { drawDoor, drawExitZone, drawObjective } from '../entities/environment.js';
+import { getSolidColliders } from '../systems/collision.js';
 
 /**
  * Renders the animated dark security-facility backdrop and mission arena shell.
@@ -163,18 +165,32 @@ function renderMissionArena(ctx, width, height, state) {
   // Player spawn pad marker
   drawSpawnMarker(ctx, level.playerSpawn.x, level.playerSpawn.y, level.accent);
 
+  // Extraction / Exit zone
+  drawExitZone(ctx, state.entities.exit, state.exitUnlocked, state.ambientTime);
+
   // Guard patrol route overlays (dashed lines & waypoints)
   for (const guard of state.entities.guards) {
     drawGuardPatrolRoute(ctx, guard);
   }
 
-  // Raycast-clipped guard vision cones (stop at walls/obstacles)
+  // Raycast-clipped guard vision cones (stop at walls, obstacles, and closed doors)
+  const colliders = getSolidColliders(state);
   for (const guard of state.entities.guards) {
-    drawGuardVision(ctx, guard, state.entities.obstacles);
+    drawGuardVision(ctx, guard, colliders);
   }
 
   // Facility obstacles / interior walls
   drawObstacles(ctx, state.entities.obstacles);
+
+  // Security blast doors
+  for (const door of state.entities.doors || []) {
+    drawDoor(ctx, door, state.ambientTime);
+  }
+
+  // Collectible objectives (keycards / intel)
+  for (const obj of state.entities.objectives || []) {
+    drawObjective(ctx, obj, state.ambientTime);
+  }
 
   // Render player operative
   if (state.entities.player) {

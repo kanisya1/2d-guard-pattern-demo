@@ -1,4 +1,5 @@
 import { GAME_CONFIG, GAME_STATE } from './core/config.js';
+import { LEVELS } from './core/levels.js';
 import {
   createGameState,
   resetMissionState,
@@ -13,6 +14,7 @@ import { createHudController } from './ui/hud.js';
 import { updatePlayerMovement } from './systems/movement.js';
 import { updateGuardPatrols } from './systems/patrol.js';
 import { updateDetection } from './systems/detection.js';
+import { updateObjectivesAndExit } from './systems/objectives.js';
 
 /**
  * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
@@ -55,7 +57,8 @@ function bootstrap() {
     if (
       state.mode === GAME_STATE.PLAYING ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED
+      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CLEAR
     ) {
       restartMission();
     }
@@ -66,7 +69,8 @@ function bootstrap() {
       state.mode === GAME_STATE.INSTRUCTIONS ||
       state.mode === GAME_STATE.LEVEL_SELECT ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED
+      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CLEAR
     ) {
       goToMenu();
     } else if (state.mode === GAME_STATE.PLAYING) {
@@ -75,9 +79,21 @@ function bootstrap() {
     }
   }
 
+  function goToNextLevel() {
+    const currentIdx = LEVELS.findIndex((lvl) => lvl.id === state.selectedLevelId);
+    if (currentIdx >= 0 && currentIdx < LEVELS.length - 1) {
+      selectLevel(state, LEVELS[currentIdx + 1].id);
+      resetMissionState(state, GAME_STATE.PLAYING);
+      hud.sync(state);
+    } else {
+      goToMenu();
+    }
+  }
+
   const hud = createHudController({
     onStartMission: startMission,
     onRestartMission: restartMission,
+    onNextLevel: goToNextLevel,
     onTogglePause: togglePause,
     onBackToMenu: goToMenu,
     onOpenInstructions() {
@@ -151,11 +167,16 @@ function bootstrap() {
       updatePlayerMovement(state, input, dt);
       updateGuardPatrols(state, dt);
       const prevLevel = state.detectionLevel;
-      const spotted = updateDetection(state, dt);
-      if (spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005) {
+      const objChanged = updateObjectivesAndExit(state);
+      const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
+      if (objChanged || spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005) {
         hud.sync(state);
       }
-    } else if (state.mode !== GAME_STATE.PAUSED && state.mode !== GAME_STATE.DETECTED) {
+    } else if (
+      state.mode !== GAME_STATE.PAUSED &&
+      state.mode !== GAME_STATE.DETECTED &&
+      state.mode !== GAME_STATE.CLEAR
+    ) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }
   }

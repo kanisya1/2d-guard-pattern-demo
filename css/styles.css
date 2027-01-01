@@ -235,6 +235,71 @@ body {
   background: rgba(244, 63, 94, 0.22);
 }
 
+.hud-badge[data-state="CLEAR"] {
+  border-color: rgba(52, 211, 153, 0.75);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.18);
+}
+
+.hud-obj-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.hud-obj-chip.is-complete {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.16);
+}
+
+/* Sector Clear Overlay Panel */
+.clear-panel {
+  width: min(100%, 420px);
+  padding: 28px 30px;
+  border-radius: 14px;
+  border: 1px solid rgba(52, 211, 153, 0.65);
+  background: rgba(6, 20, 18, 0.94);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(52, 211, 153, 0.22);
+  animation: panelFadeIn 220ms ease-out;
+}
+
+.clear-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.clear-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  letter-spacing: 0.12em;
+  font-weight: 900;
+  color: #ecfdf5;
+  text-shadow: 0 0 22px rgba(52, 211, 153, 0.55);
+}
+
+.clear-meta {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  color: #a7f3d0;
+}
+
 /* Live Detection / Suspicion Meter */
 .alert-meter {
   display: flex;

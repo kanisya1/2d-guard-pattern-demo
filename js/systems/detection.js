@@ -1,5 +1,6 @@
 import { castVisionRay } from '../entities/guard.js';
 import { GAME_STATE } from '../core/config.js';
+import { getSolidColliders } from './collision.js';
 
 function normalizeAngle(angle) {
   let a = angle;
@@ -52,7 +53,7 @@ export function canGuardSeePlayer(guard, player, obstacles) {
 export function updateDetection(state, dt) {
   const player = state.entities.player;
   const guards = state.entities.guards;
-  const obstacles = state.entities.obstacles;
+  const obstacles = getSolidColliders(state);
 
   if (!player || !guards || guards.length === 0) {
     state.detectionLevel = 0;

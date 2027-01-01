@@ -12,6 +12,7 @@ export function createHudController(actions) {
   const resolutionEl = document.getElementById('hud-resolution');
   const hudSectorEl = document.getElementById('hud-sector');
   const hudGameActionsEl = document.getElementById('hud-game-actions');
+  const hudObjectivesEl = document.getElementById('hud-objectives');
   const hudAlertMeterEl = document.getElementById('hud-alert-meter');
   const hudAlertLabelEl = document.getElementById('hud-alert-label');
   const hudAlertFillEl = document.getElementById('hud-alert-fill');
@@ -23,6 +24,10 @@ export function createHudController(actions) {
   const detectedScreen = document.getElementById('screen-detected');
   const detectedDetailEl = document.getElementById('detected-detail');
   const detectedTimeEl = document.getElementById('detected-time');
+  const clearScreen = document.getElementById('screen-clear');
+  const clearDetailEl = document.getElementById('clear-detail');
+  const clearTimeEl = document.getElementById('clear-time');
+  const nextLevelBtn = document.getElementById('btn-next-level');
 
   const menuSelectedEl = document.getElementById('menu-selected-level');
   const levelsSummaryEl = document.getElementById('levels-selected-summary');
@@ -98,6 +103,11 @@ export function createHudController(actions) {
   bindClick('btn-retry', actions.onRestartMission);
   bindClick('btn-detected-menu', actions.onBackToMenu);
 
+  // Sector Clear overlay buttons
+  bindClick('btn-next-level', actions.onNextLevel);
+  bindClick('btn-clear-retry', actions.onRestartMission);
+  bindClick('btn-clear-menu', actions.onBackToMenu);
+
   function sync(state) {
     const level = getSelectedLevel(state);
 
@@ -132,7 +142,15 @@ export function createHudController(actions) {
     const inMission =
       state.mode === GAME_STATE.PLAYING ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED;
+      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CLEAR;
+
+    if (hudObjectivesEl) {
+      const done = state.objectivesCollected || 0;
+      const total = state.objectivesTotal || 0;
+      hudObjectivesEl.textContent = state.exitUnlocked ? `EXIT OPEN` : `OBJ ${done}/${total}`;
+      hudObjectivesEl.classList.toggle('is-complete', Boolean(state.exitUnlocked));
+    }
 
     // Sync live detection meter bar
     const alertPct = Math.round(Math.min(1, Math.max(0, state.detectionLevel || 0)) * 100);
@@ -166,13 +184,27 @@ export function createHudController(actions) {
       detectedTimeEl.textContent = `ELAPSED: ${state.elapsedTime.toFixed(1)}s`;
     }
 
+    if (clearDetailEl) {
+      clearDetailEl.textContent = `${level.code} (${level.name}) extracted cleanly without detection.`;
+    }
+    if (clearTimeEl) {
+      clearTimeEl.textContent = `TIME: ${state.elapsedTime.toFixed(1)}s`;
+    }
+    if (nextLevelBtn) {
+      const currentIdx = LEVELS.findIndex((l) => l.id === state.selectedLevelId);
+      const hasNext = currentIdx >= 0 && currentIdx < LEVELS.length - 1;
+      nextLevelBtn.style.display = hasNext ? '' : 'none';
+    }
+
     show(menuScreen, state.mode === GAME_STATE.MENU);
     show(instructionsScreen, state.mode === GAME_STATE.INSTRUCTIONS);
     show(levelsScreen, state.mode === GAME_STATE.LEVEL_SELECT);
     show(pauseScreen, state.mode === GAME_STATE.PAUSED);
     show(detectedScreen, state.mode === GAME_STATE.DETECTED);
+    show(clearScreen, state.mode === GAME_STATE.CLEAR);
 
     show(hudSectorEl, inMission);
+    show(hudObjectivesEl, inMission);
     show(hudGameActionsEl, state.mode === GAME_STATE.PLAYING || state.mode === GAME_STATE.PAUSED);
     show(hudAlertMeterEl, inMission);
   }

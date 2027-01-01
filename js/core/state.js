@@ -16,6 +16,9 @@ export function createGameState() {
     spottedBy: null,
     highestAlertGuard: null,
     alertFlash: 0,
+    objectivesCollected: 0,
+    objectivesTotal: 0,
+    exitUnlocked: false,
     fps: 0,
     frameCount: 0,
     lastFpsSample: 0,
@@ -30,7 +33,9 @@ export function createGameState() {
       player: null,
       guards: [],
       obstacles: [],
+      doors: [],
       objectives: [],
+      exit: null,
     },
   };
 }
@@ -76,7 +81,12 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
   state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
-  state.entities.objectives = [];
+  state.entities.doors = (level.doors || []).map((door) => ({ ...door, open: Boolean(door.open) }));
+  state.entities.objectives = (level.objectives || []).map((obj) => ({ ...obj, collected: false }));
+  state.entities.exit = level.exit ? { ...level.exit } : null;
+  state.objectivesCollected = 0;
+  state.objectivesTotal = state.entities.objectives.length;
+  state.exitUnlocked = state.objectivesTotal === 0;
 }
 
 /**

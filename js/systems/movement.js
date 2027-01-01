@@ -1,5 +1,5 @@
 import { ARENA_BOUNDS } from '../core/levels.js';
-import { resolveEntityCollisions } from './collision.js';
+import { getSolidColliders, resolveEntityCollisions } from './collision.js';
 
 /**
  * Smoothly rotates angle `current` toward `target` using the shortest arc.
@@ -52,8 +52,8 @@ export function updatePlayerMovement(state, input, dt) {
   player.x += player.vx * dt;
   player.y += player.vy * dt;
 
-  // Resolve wall/obstacle collisions and keep within arena bounds
-  resolveEntityCollisions(player, state.entities.obstacles, ARENA_BOUNDS);
+  // Resolve wall/obstacle/closed-door collisions and keep within arena bounds
+  resolveEntityCollisions(player, getSolidColliders(state), ARENA_BOUNDS);
 
   const speedNow = Math.hypot(player.vx, player.vy);
   player.isMoving = speedNow > 8;

@@ -19,6 +19,7 @@ export const GAME_STATE = Object.freeze({
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
   DETECTED: 'DETECTED',
+  CLEAR: 'CLEAR',
 });
 
 export const PALETTE = Object.freeze({

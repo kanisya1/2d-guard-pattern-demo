@@ -26,6 +26,13 @@ export const LEVELS = Object.freeze([
     brief: 'Perimeter hallway with wide patrol gaps and standard sweep arcs.',
     accent: '#34d399',
     playerSpawn: Object.freeze({ x: 136, y: 366 }),
+    objectives: Object.freeze([
+      { id: 'OBJ-1', x: 600, y: 120, radius: 12, label: 'KEYCARD' },
+    ]),
+    doors: Object.freeze([
+      { x: 1098, y: 156, w: 18, h: 130, open: false, requiresObjectives: true },
+    ]),
+    exit: Object.freeze({ x: 1138, y: 170, w: 68, h: 102, label: 'EXIT' }),
     obstacles: Object.freeze([
       { x: 260, y: 156, w: 180, h: 48, label: 'WALL' },
       { x: 260, y: 528, w: 180, h: 48, label: 'WALL' },
@@ -78,6 +85,14 @@ export const LEVELS = Object.freeze([
     brief: 'Intersecting maintenance lanes with overlapping camera coverage.',
     accent: '#38bdf8',
     playerSpawn: Object.freeze({ x: 136, y: 584 }),
+    objectives: Object.freeze([
+      { id: 'OBJ-1', x: 156, y: 156, radius: 12, label: 'KEY A' },
+      { id: 'OBJ-2', x: 640, y: 576, radius: 12, label: 'KEY B' },
+    ]),
+    doors: Object.freeze([
+      { x: 1020, y: 350, w: 18, h: 110, open: false, requiresObjectives: true },
+    ]),
+    exit: Object.freeze({ x: 1140, y: 130, w: 68, h: 102, label: 'EXIT' }),
     obstacles: Object.freeze([
       { x: 240, y: 420, w: 220, h: 46, label: 'WALL' },
       { x: 240, y: 180, w: 56, h: 160, label: 'PILLAR' },
@@ -145,6 +160,14 @@ export const LEVELS = Object.freeze([
     brief: 'Tight containment corridors guarded by synchronized patrol units.',
     accent: '#f59e0b',
     playerSpawn: Object.freeze({ x: 132, y: 148 }),
+    objectives: Object.freeze([
+      { id: 'OBJ-1', x: 470, y: 360, radius: 12, label: 'CODE A' },
+      { id: 'OBJ-2', x: 920, y: 140, radius: 12, label: 'CODE B' },
+    ]),
+    doors: Object.freeze([
+      { x: 1080, y: 330, w: 18, h: 170, open: false, requiresObjectives: true },
+    ]),
+    exit: Object.freeze({ x: 1142, y: 538, w: 68, h: 106, label: 'EXIT' }),
     obstacles: Object.freeze([
       { x: 220, y: 68, w: 46, h: 230, label: 'GATE' },
       { x: 220, y: 410, w: 200, h: 48, label: 'WALL' },
@@ -227,6 +250,15 @@ export const LEVELS = Object.freeze([
     brief: 'Central control floor under heavy surveillance and rapid rotation.',
     accent: '#f43f5e',
     playerSpawn: Object.freeze({ x: 126, y: 366 }),
+    objectives: Object.freeze([
+      { id: 'OBJ-1', x: 310, y: 112, radius: 12, label: 'KEY 1' },
+      { id: 'OBJ-2', x: 640, y: 140, radius: 12, label: 'KEY 2' },
+      { id: 'OBJ-3', x: 310, y: 616, radius: 12, label: 'KEY 3' },
+    ]),
+    doors: Object.freeze([
+      { x: 1040, y: 290, w: 18, h: 152, open: false, requiresObjectives: true },
+    ]),
+    exit: Object.freeze({ x: 1142, y: 316, w: 68, h: 100, label: 'EXIT' }),
     obstacles: Object.freeze([
       { x: 240, y: 160, w: 140, h: 90, label: 'NODE 1' },
       { x: 240, y: 482, w: 140, h: 90, label: 'NODE 2' },

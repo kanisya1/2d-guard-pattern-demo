@@ -74,6 +74,16 @@ export function clampCircleToBounds(entity, bounds) {
 }
 
 /**
+ * Returns all currently solid rectangular colliders: static obstacles plus closed doors.
+ */
+export function getSolidColliders(state) {
+  const obstacles = state.entities.obstacles || [];
+  const doors = state.entities.doors || [];
+  const closedDoors = doors.filter((door) => !door.open);
+  return closedDoors.length > 0 ? obstacles.concat(closedDoors) : obstacles;
+}
+
+/**
  * Iteratively resolves obstacle collisions and clamps to arena bounds.
  */
 export function resolveEntityCollisions(entity, obstacles, bounds) {
