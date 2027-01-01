@@ -15,6 +15,9 @@ import { updatePlayerMovement } from './systems/movement.js';
 import { updateGuardPatrols } from './systems/patrol.js';
 import { updateDetection } from './systems/detection.js';
 import { updateObjectivesAndExit, updateFloatingTexts } from './systems/objectives.js';
+import { updateShiftingGeometry } from './systems/geometry.js';
+import { getSolidColliders, resolveEntityCollisions } from './systems/collision.js';
+import { ARENA_BOUNDS } from './core/levels.js';
 
 /**
  * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
@@ -168,7 +171,11 @@ function bootstrap() {
     if (state.mode === GAME_STATE.PLAYING) {
       state.elapsedTime += dt;
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
+      updateShiftingGeometry(state, dt);
       updatePlayerMovement(state, input, dt);
+      if (state.entities.player) {
+        resolveEntityCollisions(state.entities.player, getSolidColliders(state), ARENA_BOUNDS);
+      }
       updateGuardPatrols(state, dt);
       updateFloatingTexts(state, dt);
       const prevLevel = state.detectionLevel;

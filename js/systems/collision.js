@@ -74,13 +74,26 @@ export function clampCircleToBounds(entity, bounds) {
 }
 
 /**
- * Returns all currently solid rectangular colliders: static obstacles plus closed doors.
+ * Returns all currently solid rectangular colliders: static obstacles,
+ * closed doors, moving barriers, and closed shifting passages.
  */
 export function getSolidColliders(state) {
   const obstacles = state.entities.obstacles || [];
   const doors = state.entities.doors || [];
-  const closedDoors = doors.filter((door) => !door.open);
-  return closedDoors.length > 0 ? obstacles.concat(closedDoors) : obstacles;
+  const barriers = state.entities.movingBarriers || [];
+  const passages = state.entities.shiftingPassages || [];
+
+  const result = obstacles.slice();
+  for (const door of doors) {
+    if (!door.open) result.push(door);
+  }
+  for (const barrier of barriers) {
+    result.push(barrier);
+  }
+  for (const passage of passages) {
+    if (!passage.open) result.push(passage);
+  }
+  return result;
 }
 
 /**

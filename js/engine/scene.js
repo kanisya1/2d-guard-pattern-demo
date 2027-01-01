@@ -8,7 +8,13 @@ import {
   drawGuardPatrolRoute,
   drawGuardVision,
 } from '../entities/guard.js';
-import { drawDoor, drawExitZone, drawObjective } from '../entities/environment.js';
+import {
+  drawDoor,
+  drawExitZone,
+  drawMovingBarrier,
+  drawObjective,
+  drawShiftingPassage,
+} from '../entities/environment.js';
 import { getSolidColliders } from '../systems/collision.js';
 
 /**
@@ -190,6 +196,16 @@ function renderMissionArena(ctx, width, height, state) {
   // Security blast doors
   for (const door of state.entities.doors || []) {
     drawDoor(ctx, door, state.ambientTime);
+  }
+
+  // Shifting passages (OPEN <-> WARN <-> CLOSED)
+  for (const passage of state.entities.shiftingPassages || []) {
+    drawShiftingPassage(ctx, passage, state.ambientTime);
+  }
+
+  // Moving sliding barriers + warning tracks
+  for (const barrier of state.entities.movingBarriers || []) {
+    drawMovingBarrier(ctx, barrier, state.ambientTime);
   }
 
   // Collectible objectives (keycards / intel)

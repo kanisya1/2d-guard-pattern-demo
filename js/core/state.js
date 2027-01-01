@@ -39,6 +39,8 @@ export function createGameState() {
       guards: [],
       obstacles: [],
       doors: [],
+      movingBarriers: [],
+      shiftingPassages: [],
       objectives: [],
       exit: null,
     },
@@ -91,6 +93,25 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
   state.entities.doors = (level.doors || []).map((door) => ({ ...door, open: Boolean(door.open) }));
+  state.entities.movingBarriers = (level.movingBarriers || []).map((b) => ({
+    ...b,
+    x: b.fromX,
+    y: b.fromY,
+    atB: false,
+    movingToB: true,
+    phase: 'HOLD',
+    warning: false,
+    warnProgress: 0,
+    moveProgress: 0,
+    timer: b.holdDuration + (b.initialDelay || 0),
+  }));
+  state.entities.shiftingPassages = (level.shiftingPassages || []).map((p) => ({
+    ...p,
+    phase: 'HOLD',
+    warning: false,
+    warnProgress: 0,
+    timer: (p.open ? p.openDuration : p.closedDuration) + (p.initialDelay || 0),
+  }));
   state.entities.objectives = (level.objectives || []).map((obj) => ({ ...obj, collected: false }));
   state.entities.exit = level.exit ? { ...level.exit } : null;
   state.objectivesCollected = 0;
