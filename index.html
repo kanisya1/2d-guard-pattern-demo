@@ -14,45 +14,166 @@
           Your browser does not support the HTML5 Canvas element.
         </canvas>
 
-        <!-- Minimal HUD overlay -->
+        <!-- Subtle CSS scanline texture over the facility viewport -->
+        <div class="crt-overlay" aria-hidden="true"></div>
+
+        <!-- Persistent Top HUD Bar -->
         <header class="hud-bar" aria-live="polite">
           <div class="hud-brand">
+            <span class="status-dot" aria-hidden="true"></span>
             <span class="hud-code">G0329</span>
             <span class="hud-divider">/</span>
             <span class="hud-title">GUARD PATTERN</span>
+            <span id="hud-sector" class="hud-sector-chip is-hidden">SEC-01</span>
           </div>
 
           <div class="hud-metrics">
-            <span id="hud-status" class="hud-badge" data-state="READY">READY</span>
+            <div id="hud-game-actions" class="hud-actions is-hidden">
+              <button id="btn-hud-pause" class="hud-btn" type="button">Pause</button>
+              <button id="btn-hud-menu" class="hud-btn" type="button">Menu</button>
+            </div>
+            <span id="hud-status" class="hud-badge" data-state="MENU">MENU</span>
             <span id="hud-fps" class="hud-metric">60 FPS</span>
           </div>
         </header>
 
-        <!-- Single-screen start / pause overlay -->
-        <div id="overlay" class="overlay">
-          <div class="overlay-card">
-            <p class="overlay-eyebrow">PHASE 1 &middot; ENVIRONMENT READY</p>
-            <h1 class="overlay-title">GUARD PATTERN</h1>
-            <p class="overlay-subtitle">
-              Single-screen 2D Canvas architecture initialized.
-            </p>
-            <div class="overlay-actions">
-              <button id="btn-start" class="btn btn-primary" type="button">
-                Start Loop
-              </button>
-              <button id="btn-reset" class="btn btn-ghost" type="button">
-                Reset
-              </button>
+        <!-- SCREEN: Main Menu -->
+        <section id="screen-menu" class="screen-overlay" aria-label="Main Menu">
+          <div class="menu-panel">
+            <div class="eyebrow-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>SECURITY FACILITY &middot; ONLINE</span>
             </div>
-            <p class="overlay-hint">
-              Press <kbd>Space</kbd> to toggle run/pause &middot; <kbd>R</kbd> to reset
+
+            <h1 class="hero-title" data-text="GUARD PATTERN">GUARD PATTERN</h1>
+            <p class="hero-tagline">INFILTRATE &middot; OBSERVE &middot; EVADE</p>
+
+            <div class="selected-sector-bar">
+              <span class="selected-label">ACTIVE SECTOR</span>
+              <span id="menu-selected-level" class="selected-value">SEC-01 &mdash; OUTER CORRIDOR</span>
+            </div>
+
+            <nav class="menu-buttons" aria-label="Primary menu actions">
+              <button id="btn-start-mission" class="btn btn-primary btn-menu" type="button">
+                <span class="btn-index">01</span>
+                <span class="btn-text">Start Mission</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+
+              <button id="btn-instructions" class="btn btn-secondary btn-menu" type="button">
+                <span class="btn-index">02</span>
+                <span class="btn-text">Instructions</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+
+              <button id="btn-level-select" class="btn btn-secondary btn-menu" type="button">
+                <span class="btn-index">03</span>
+                <span class="btn-text">Level Selection</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </nav>
+
+            <p class="menu-footnote">
+              Clearance Level: <strong>ALPHA</strong> &middot; Phase 2 Interface Active
             </p>
           </div>
-        </div>
+        </section>
 
+        <!-- SCREEN: Instructions -->
+        <section id="screen-instructions" class="screen-overlay is-hidden" aria-label="Instructions">
+          <div class="dialog-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="dialog-eyebrow">BRIEFING // TACTICAL GUIDE</p>
+                <h2 class="dialog-title">Instructions</h2>
+              </div>
+              <button id="btn-instructions-back" class="btn btn-ghost btn-sm" type="button">
+                &larr; Menu
+              </button>
+            </div>
+
+            <p class="dialog-lead">
+              Study the patrol patterns inside each security sector, slip past guards and sweeping
+              vision cones undetected, and reach the extraction point.
+            </p>
+
+            <div class="info-grid">
+              <div class="info-card">
+                <h3>Controls</h3>
+                <ul class="key-list">
+                  <li><kbd>W A S D</kbd> / <kbd>Arrows</kbd> <span>Move operative</span></li>
+                  <li><kbd>Shift</kbd> <span>Crouch / Move silently</span></li>
+                  <li><kbd>Space</kbd> <span>Pause / Resume mission</span></li>
+                  <li><kbd>R</kbd> <span>Restart current sector</span></li>
+                  <li><kbd>Esc</kbd> <span>Return to menu</span></li>
+                </ul>
+              </div>
+
+              <div class="info-card">
+                <h3>Signal Legend</h3>
+                <ul class="legend-list">
+                  <li><span class="swatch swatch-cyan"></span> <span>Surveillance / Patrol Grid</span></li>
+                  <li><span class="swatch swatch-amber"></span> <span>Guard Vision Cone</span></li>
+                  <li><span class="swatch swatch-red"></span> <span>Security Node / Alert</span></li>
+                  <li><span class="swatch swatch-emerald"></span> <span>Extraction / Safe Zone</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="dialog-footer">
+              <button id="btn-instructions-start" class="btn btn-primary" type="button">
+                Start Mission
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: Level Selection -->
+        <section id="screen-levels" class="screen-overlay is-hidden" aria-label="Level Selection">
+          <div class="dialog-panel dialog-panel-wide">
+            <div class="dialog-header">
+              <div>
+                <p class="dialog-eyebrow">FACILITY MAP // SECTOR ACCESS</p>
+                <h2 class="dialog-title">Level Selection</h2>
+              </div>
+              <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">
+                &larr; Menu
+              </button>
+            </div>
+
+            <div id="level-grid" class="level-grid" role="list">
+              <!-- Populated dynamically by js/ui/hud.js -->
+            </div>
+
+            <div class="dialog-footer dialog-footer-split">
+              <span id="levels-selected-summary" class="summary-text">
+                Selected: SEC-01 &mdash; Outer Corridor
+              </span>
+              <button id="btn-deploy-level" class="btn btn-primary" type="button">
+                Deploy to Sector
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: Pause Overlay -->
+        <section id="screen-pause" class="screen-overlay is-hidden" aria-label="Mission Paused">
+          <div class="pause-panel">
+            <p class="dialog-eyebrow">SYSTEM STANDBY</p>
+            <h2 class="dialog-title">Mission Paused</h2>
+            <p id="pause-sector-label" class="dialog-lead">SEC-01 &mdash; Outer Corridor</p>
+
+            <div class="pause-actions">
+              <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+              <button id="btn-restart" class="btn btn-secondary" type="button">Restart</button>
+              <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer Bar -->
         <footer class="hud-footer">
-          <span class="hud-hint"><kbd>Space</kbd> Run / Pause</span>
-          <span class="hud-hint"><kbd>R</kbd> Reset</span>
+          <span class="hud-hint"><kbd>Space</kbd> Pause / Resume &middot; <kbd>Esc</kbd> Menu</span>
           <span id="hud-resolution" class="hud-metric">1280 &times; 720</span>
         </footer>
       </div>

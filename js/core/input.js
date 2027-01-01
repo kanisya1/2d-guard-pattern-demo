@@ -18,6 +18,8 @@ export function createInputManager(canvas, logicalSize, callbacks = {}) {
         callbacks.onTogglePause();
       } else if (code === 'KeyR' && typeof callbacks.onReset === 'function') {
         callbacks.onReset();
+      } else if (code === 'Escape' && typeof callbacks.onEscape === 'function') {
+        callbacks.onEscape();
       }
     }
   }

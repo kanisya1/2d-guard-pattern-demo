@@ -1,12 +1,15 @@
 import { GAME_STATE } from './config.js';
+import { LEVELS, getLevelById } from './levels.js';
 
 /**
  * Creates the centralized runtime state object for the game.
  */
 export function createGameState() {
   return {
-    mode: GAME_STATE.READY,
+    mode: GAME_STATE.MENU,
+    selectedLevelId: LEVELS[0].id,
     elapsedTime: 0,
+    ambientTime: 0,
     fps: 0,
     frameCount: 0,
     lastFpsSample: 0,
@@ -16,6 +19,7 @@ export function createGameState() {
       inside: false,
     },
     radarAngle: 0,
+    particles: createAmbientParticles(26),
     entities: {
       player: null,
       guards: [],
@@ -25,13 +29,38 @@ export function createGameState() {
   };
 }
 
+function createAmbientParticles(count) {
+  const list = [];
+  for (let i = 0; i < count; i += 1) {
+    list.push({
+      x: Math.random() * 1280,
+      y: Math.random() * 720,
+      vx: (Math.random() - 0.5) * 14,
+      vy: (Math.random() - 0.5) * 10 - 4,
+      radius: Math.random() * 1.6 + 0.6,
+      alpha: Math.random() * 0.35 + 0.12,
+    });
+  }
+  return list;
+}
+
+export function getSelectedLevel(state) {
+  return getLevelById(state.selectedLevelId);
+}
+
+export function selectLevel(state, levelId) {
+  const found = LEVELS.find((lvl) => lvl.id === levelId);
+  if (found) {
+    state.selectedLevelId = found.id;
+  }
+}
+
 /**
- * Resets runtime timers and simulation state back to initial READY mode.
+ * Resets active mission timers/entities and stays in the specified mode.
  */
-export function resetGameState(state) {
-  state.mode = GAME_STATE.READY;
+export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
+  state.mode = targetMode;
   state.elapsedTime = 0;
-  state.radarAngle = 0;
   state.entities.player = null;
   state.entities.guards = [];
   state.entities.obstacles = [];
@@ -39,7 +68,7 @@ export function resetGameState(state) {
 }
 
 /**
- * Transitions the game mode cleanly between READY, RUNNING, and PAUSED.
+ * Transitions the game mode cleanly between defined GAME_STATE values.
  */
 export function setGameMode(state, nextMode) {
   if (Object.values(GAME_STATE).includes(nextMode)) {

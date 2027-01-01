@@ -1,5 +1,10 @@
 import { GAME_CONFIG, GAME_STATE } from './core/config.js';
-import { createGameState, resetGameState, setGameMode } from './core/state.js';
+import {
+  createGameState,
+  resetMissionState,
+  selectLevel,
+  setGameMode,
+} from './core/state.js';
 import { createInputManager } from './core/input.js';
 import { createGameLoop } from './core/loop.js';
 import { createRenderer } from './engine/renderer.js';
@@ -7,7 +12,7 @@ import { renderScene } from './engine/scene.js';
 import { createHudController } from './ui/hud.js';
 
 /**
- * Bootstrap G0329: GUARD PATTERN (Phase 1 Environment).
+ * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
  */
 function bootstrap() {
   const canvas = document.getElementById('game-canvas');
@@ -18,23 +23,67 @@ function bootstrap() {
   const state = createGameState();
   const renderer = createRenderer(canvas);
 
-  function toggleRunPause() {
-    if (state.mode === GAME_STATE.RUNNING) {
-      setGameMode(state, GAME_STATE.PAUSED);
-    } else {
-      setGameMode(state, GAME_STATE.RUNNING);
-    }
+  function goToMenu() {
+    setGameMode(state, GAME_STATE.MENU);
     hud.sync(state);
   }
 
-  function reset() {
-    resetGameState(state);
+  function startMission() {
+    resetMissionState(state, GAME_STATE.PLAYING);
     hud.sync(state);
+  }
+
+  function restartMission() {
+    resetMissionState(state, GAME_STATE.PLAYING);
+    hud.sync(state);
+  }
+
+  function togglePause() {
+    if (state.mode === GAME_STATE.PLAYING) {
+      setGameMode(state, GAME_STATE.PAUSED);
+      hud.sync(state);
+    } else if (state.mode === GAME_STATE.PAUSED) {
+      setGameMode(state, GAME_STATE.PLAYING);
+      hud.sync(state);
+    }
+  }
+
+  function handleResetKey() {
+    if (state.mode === GAME_STATE.PLAYING || state.mode === GAME_STATE.PAUSED) {
+      restartMission();
+    }
+  }
+
+  function handleEscapeKey() {
+    if (
+      state.mode === GAME_STATE.INSTRUCTIONS ||
+      state.mode === GAME_STATE.LEVEL_SELECT ||
+      state.mode === GAME_STATE.PAUSED
+    ) {
+      goToMenu();
+    } else if (state.mode === GAME_STATE.PLAYING) {
+      setGameMode(state, GAME_STATE.PAUSED);
+      hud.sync(state);
+    }
   }
 
   const hud = createHudController({
-    onStartToggle: toggleRunPause,
-    onReset: reset,
+    onStartMission: startMission,
+    onRestartMission: restartMission,
+    onTogglePause: togglePause,
+    onBackToMenu: goToMenu,
+    onOpenInstructions() {
+      setGameMode(state, GAME_STATE.INSTRUCTIONS);
+      hud.sync(state);
+    },
+    onOpenLevelSelect() {
+      setGameMode(state, GAME_STATE.LEVEL_SELECT);
+      hud.sync(state);
+    },
+    onSelectLevel(levelId) {
+      selectLevel(state, levelId);
+      hud.sync(state);
+    },
   });
 
   const input = createInputManager(
@@ -44,8 +93,9 @@ function bootstrap() {
       height: GAME_CONFIG.logicalHeight,
     },
     {
-      onTogglePause: toggleRunPause,
-      onReset: reset,
+      onTogglePause: togglePause,
+      onReset: handleResetKey,
+      onEscape: handleEscapeKey,
       onPointerMove(x, y, inside) {
         state.pointer.x = x;
         state.pointer.y = y;
@@ -57,8 +107,20 @@ function bootstrap() {
   input.attach();
   window.addEventListener('resize', () => renderer.resize());
 
+  function updateParticles(dt) {
+    for (const p of state.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      if (p.x < 0) p.x = GAME_CONFIG.logicalWidth;
+      if (p.x > GAME_CONFIG.logicalWidth) p.x = 0;
+      if (p.y < 0) p.y = GAME_CONFIG.logicalHeight;
+      if (p.y > GAME_CONFIG.logicalHeight) p.y = 0;
+    }
+  }
+
   function update(dt, timestamp) {
-    // Track live FPS sampled every 500ms
+    // Live FPS readout sampled every 500ms
     state.frameCount += 1;
     if (state.lastFpsSample === 0) {
       state.lastFpsSample = timestamp;
@@ -71,12 +133,15 @@ function bootstrap() {
       hud.sync(state);
     }
 
-    if (state.mode === GAME_STATE.RUNNING) {
+    // Continuous ambient animations for the security-facility theme
+    state.ambientTime += dt;
+    updateParticles(dt);
+
+    if (state.mode === GAME_STATE.PLAYING) {
       state.elapsedTime += dt;
-      state.radarAngle = (state.radarAngle + dt * 1.15) % (Math.PI * 2);
-    } else if (state.mode === GAME_STATE.READY) {
-      // Gentle idle sweep in READY state
-      state.radarAngle = (state.radarAngle + dt * 0.25) % (Math.PI * 2);
+      state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
+    } else if (state.mode !== GAME_STATE.PAUSED) {
+      state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }
   }
 
