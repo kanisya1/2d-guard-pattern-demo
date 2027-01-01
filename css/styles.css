@@ -229,6 +229,111 @@ body {
   background: rgba(245, 158, 11, 0.12);
 }
 
+.hud-badge[data-state="DETECTED"] {
+  border-color: rgba(244, 63, 94, 0.75);
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.22);
+}
+
+/* Live Detection / Suspicion Meter */
+.alert-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(7, 13, 24, 0.85);
+}
+
+.alert-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-emerald);
+  min-width: 52px;
+  text-align: right;
+}
+
+.alert-label[data-level="caution"] {
+  color: var(--accent-amber);
+}
+
+.alert-label[data-level="danger"] {
+  color: var(--accent-red);
+}
+
+.alert-track {
+  width: 68px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.alert-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-emerald);
+  transition: width 80ms linear, background-color 120ms ease;
+}
+
+/* Detected Overlay Panel */
+.detected-panel {
+  width: min(100%, 420px);
+  padding: 28px 30px;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 63, 94, 0.65);
+  background: rgba(20, 7, 12, 0.94);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(244, 63, 94, 0.25);
+  animation: panelFadeIn 180ms ease-out;
+}
+
+.detected-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: #fb7185;
+  font-weight: 700;
+}
+
+.detected-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.7rem, 3.6vw, 2.3rem);
+  letter-spacing: 0.14em;
+  font-weight: 900;
+  color: #fff1f2;
+  text-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+}
+
+.detected-meta {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  color: #fda4af;
+}
+
+.btn-danger {
+  border: 1px solid rgba(244, 63, 94, 0.85);
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.65) 0%, rgba(244, 63, 94, 0.35) 100%);
+  color: #fff1f2;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.25);
+}
+
+.btn-danger:hover {
+  border-color: #fda4af;
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.85) 0%, rgba(244, 63, 94, 0.5) 100%);
+}
+
 .hud-metric {
   color: var(--text-secondary);
   font-family: var(--font-mono);

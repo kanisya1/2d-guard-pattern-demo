@@ -12,6 +12,7 @@ import { renderScene } from './engine/scene.js';
 import { createHudController } from './ui/hud.js';
 import { updatePlayerMovement } from './systems/movement.js';
 import { updateGuardPatrols } from './systems/patrol.js';
+import { updateDetection } from './systems/detection.js';
 
 /**
  * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
@@ -51,7 +52,11 @@ function bootstrap() {
   }
 
   function handleResetKey() {
-    if (state.mode === GAME_STATE.PLAYING || state.mode === GAME_STATE.PAUSED) {
+    if (
+      state.mode === GAME_STATE.PLAYING ||
+      state.mode === GAME_STATE.PAUSED ||
+      state.mode === GAME_STATE.DETECTED
+    ) {
       restartMission();
     }
   }
@@ -60,7 +65,8 @@ function bootstrap() {
     if (
       state.mode === GAME_STATE.INSTRUCTIONS ||
       state.mode === GAME_STATE.LEVEL_SELECT ||
-      state.mode === GAME_STATE.PAUSED
+      state.mode === GAME_STATE.PAUSED ||
+      state.mode === GAME_STATE.DETECTED
     ) {
       goToMenu();
     } else if (state.mode === GAME_STATE.PLAYING) {
@@ -144,7 +150,12 @@ function bootstrap() {
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
       updatePlayerMovement(state, input, dt);
       updateGuardPatrols(state, dt);
-    } else if (state.mode !== GAME_STATE.PAUSED) {
+      const prevLevel = state.detectionLevel;
+      const spotted = updateDetection(state, dt);
+      if (spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005) {
+        hud.sync(state);
+      }
+    } else if (state.mode !== GAME_STATE.PAUSED && state.mode !== GAME_STATE.DETECTED) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }
   }

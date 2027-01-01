@@ -2,7 +2,12 @@ import { GAME_CONFIG, GAME_STATE, PALETTE } from '../core/config.js';
 import { ARENA_BOUNDS } from '../core/levels.js';
 import { getSelectedLevel } from '../core/state.js';
 import { drawPlayer } from '../entities/player.js';
-import { drawGuard, drawGuardPatrolRoute, drawGuardVision } from '../entities/guard.js';
+import {
+  drawDetectionBeam,
+  drawGuard,
+  drawGuardPatrolRoute,
+  drawGuardVision,
+} from '../entities/guard.js';
 
 /**
  * Renders the animated dark security-facility backdrop and mission arena shell.
@@ -179,6 +184,30 @@ function renderMissionArena(ctx, width, height, state) {
   // Render animated security guards on top
   for (const guard of state.entities.guards) {
     drawGuard(ctx, guard, state.ambientTime);
+  }
+
+  // Detection lock beam when a guard spots the player
+  if (state.entities.player) {
+    for (const guard of state.entities.guards) {
+      drawDetectionBeam(ctx, guard, state.entities.player);
+    }
+  }
+
+  // Red edge alert vignette as detection rises or player is spotted
+  if (state.detectionLevel > 0.04 || state.alertFlash > 0.02) {
+    const intensity = Math.max(state.detectionLevel * 0.42, state.alertFlash * 0.55);
+    const alertVignette = ctx.createRadialGradient(
+      centerX,
+      centerY,
+      Math.min(arenaW, arenaH) * 0.28,
+      centerX,
+      centerY,
+      Math.max(arenaW, arenaH) * 0.62
+    );
+    alertVignette.addColorStop(0, 'rgba(244, 63, 94, 0)');
+    alertVignette.addColorStop(1, `rgba(244, 63, 94, ${intensity})`);
+    ctx.fillStyle = alertVignette;
+    ctx.fillRect(arenaX, arenaY, arenaW, arenaH);
   }
 
   // Arena border and corner brackets
