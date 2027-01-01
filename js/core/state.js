@@ -13,12 +13,17 @@ export function createGameState() {
     elapsedTime: 0,
     ambientTime: 0,
     detectionLevel: 0,
+    peakAlert: 0,
     spottedBy: null,
     highestAlertGuard: null,
     alertFlash: 0,
     objectivesCollected: 0,
     objectivesTotal: 0,
     exitUnlocked: false,
+    score: 0,
+    totalScore: 0,
+    scoreBreakdown: null,
+    floatingTexts: [],
     fps: 0,
     frameCount: 0,
     lastFpsSample: 0,
@@ -75,9 +80,13 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.mode = targetMode;
   state.elapsedTime = 0;
   state.detectionLevel = 0;
+  state.peakAlert = 0;
   state.spottedBy = null;
   state.highestAlertGuard = null;
   state.alertFlash = 0;
+  state.score = 0;
+  state.scoreBreakdown = null;
+  state.floatingTexts = [];
   state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
   state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));

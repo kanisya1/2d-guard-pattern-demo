@@ -28,6 +28,7 @@
           </div>
 
           <div class="hud-metrics">
+            <span id="hud-score" class="hud-score-chip is-hidden">PTS 0</span>
             <span id="hud-objectives" class="hud-obj-chip is-hidden">OBJ 0/1</span>
             <div id="hud-alert-meter" class="alert-meter is-hidden" aria-label="Detection meter">
               <span id="hud-alert-label" class="alert-label">CLEAR</span>
@@ -195,21 +196,38 @@
           </div>
         </section>
 
-        <!-- SCREEN: Sector Clear Overlay -->
-        <section id="screen-clear" class="screen-overlay is-hidden" aria-label="Sector Clear">
+        <!-- SCREEN: Level Completed Overlay -->
+        <section id="screen-clear" class="screen-overlay is-hidden" aria-label="Level Completed">
           <div class="clear-panel">
             <p class="clear-eyebrow">EXTRACTION COMPLETE</p>
-            <h2 class="clear-title">SECTOR CLEAR</h2>
+            <h2 class="clear-title">LEVEL COMPLETED</h2>
             <p id="clear-detail" class="dialog-lead">All objectives recovered undetected.</p>
-            <p id="clear-time" class="clear-meta">TIME: 0.0s</p>
+
+            <div id="clear-score-grid" class="score-breakdown" aria-label="Score breakdown">
+              <div class="score-row"><span>Objectives</span><strong id="score-obj">+0</strong></div>
+              <div class="score-row"><span>Extraction Bonus</span><strong id="score-ext">+250</strong></div>
+              <div class="score-row"><span>Stealth Bonus</span><strong id="score-stealth">+0</strong></div>
+              <div class="score-row"><span>Speed Bonus</span><strong id="score-speed">+0</strong></div>
+              <div class="score-row score-row-total"><span>Level Score</span><strong id="score-level">0 PTS</strong></div>
+            </div>
+
+            <p id="clear-time" class="clear-meta">TIME: 0.0s &middot; TOTAL: 0 PTS</p>
 
             <div class="pause-actions">
-              <button id="btn-next-level" class="btn btn-primary" type="button">Next Sector</button>
-              <button id="btn-clear-retry" class="btn btn-secondary" type="button">Replay Sector</button>
+              <button id="btn-next-level" class="btn btn-primary" type="button">Continue</button>
+              <button id="btn-clear-retry" class="btn btn-secondary" type="button">Replay Level</button>
               <button id="btn-clear-menu" class="btn btn-ghost" type="button">Main Menu</button>
             </div>
           </div>
         </section>
+
+        <!-- Dynamic Tutorial Banner (Level 1) -->
+        <div id="hud-tutorial" class="tutorial-banner is-hidden" role="status" aria-live="polite">
+          <span class="tutorial-tag">TUTORIAL</span>
+          <span id="hud-tutorial-text" class="tutorial-text">
+            Use WASD or Arrow keys to move. Stay behind cover and watch the guard's patrol.
+          </span>
+        </div>
 
         <!-- Footer Bar -->
         <footer class="hud-footer">

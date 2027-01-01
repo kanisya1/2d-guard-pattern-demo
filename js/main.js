@@ -14,7 +14,7 @@ import { createHudController } from './ui/hud.js';
 import { updatePlayerMovement } from './systems/movement.js';
 import { updateGuardPatrols } from './systems/patrol.js';
 import { updateDetection } from './systems/detection.js';
-import { updateObjectivesAndExit } from './systems/objectives.js';
+import { updateObjectivesAndExit, updateFloatingTexts } from './systems/objectives.js';
 
 /**
  * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
@@ -143,6 +143,10 @@ function bootstrap() {
     }
   }
 
+  function levelNeedsTutorialRefresh(currentState) {
+    return currentState.selectedLevelId === 'sec-01';
+  }
+
   function update(dt, timestamp) {
     // Live FPS readout sampled every 500ms
     state.frameCount += 1;
@@ -166,10 +170,11 @@ function bootstrap() {
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
       updatePlayerMovement(state, input, dt);
       updateGuardPatrols(state, dt);
+      updateFloatingTexts(state, dt);
       const prevLevel = state.detectionLevel;
       const objChanged = updateObjectivesAndExit(state);
       const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
-      if (objChanged || spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005) {
+      if (objChanged || spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005 || levelNeedsTutorialRefresh(state)) {
         hud.sync(state);
       }
     } else if (

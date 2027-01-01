@@ -214,6 +214,11 @@ function renderMissionArena(ctx, width, height, state) {
     }
   }
 
+  // Rising floating feedback texts (+100 PTS, DOOR UNLOCKED)
+  if (state.floatingTexts && state.floatingTexts.length > 0) {
+    drawFloatingTexts(ctx, state.floatingTexts);
+  }
+
   // Red edge alert vignette as detection rises or player is spotted
   if (state.detectionLevel > 0.04 || state.alertFlash > 0.02) {
     const intensity = Math.max(state.detectionLevel * 0.42, state.alertFlash * 0.55);
@@ -257,6 +262,21 @@ function renderMissionArena(ctx, width, height, state) {
   if (state.pointer.inside) {
     drawPointerCrosshair(ctx, state.pointer.x, state.pointer.y);
   }
+}
+
+function drawFloatingTexts(ctx, items) {
+  ctx.save();
+  ctx.font = '800 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  for (const item of items) {
+    const alpha = Math.max(0, Math.min(1, item.life / item.maxLife));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#03060c';
+    ctx.fillText(item.text, item.x + 1, item.y + 1);
+    ctx.fillStyle = item.color || '#fde047';
+    ctx.fillText(item.text, item.x, item.y);
+  }
+  ctx.restore();
 }
 
 function drawFloorHints(ctx, hints) {

@@ -12,10 +12,13 @@ export function createHudController(actions) {
   const resolutionEl = document.getElementById('hud-resolution');
   const hudSectorEl = document.getElementById('hud-sector');
   const hudGameActionsEl = document.getElementById('hud-game-actions');
+  const hudScoreEl = document.getElementById('hud-score');
   const hudObjectivesEl = document.getElementById('hud-objectives');
   const hudAlertMeterEl = document.getElementById('hud-alert-meter');
   const hudAlertLabelEl = document.getElementById('hud-alert-label');
   const hudAlertFillEl = document.getElementById('hud-alert-fill');
+  const hudTutorialEl = document.getElementById('hud-tutorial');
+  const hudTutorialTextEl = document.getElementById('hud-tutorial-text');
 
   const menuScreen = document.getElementById('screen-menu');
   const instructionsScreen = document.getElementById('screen-instructions');
@@ -28,6 +31,11 @@ export function createHudController(actions) {
   const clearDetailEl = document.getElementById('clear-detail');
   const clearTimeEl = document.getElementById('clear-time');
   const nextLevelBtn = document.getElementById('btn-next-level');
+  const scoreObjEl = document.getElementById('score-obj');
+  const scoreExtEl = document.getElementById('score-ext');
+  const scoreStealthEl = document.getElementById('score-stealth');
+  const scoreSpeedEl = document.getElementById('score-speed');
+  const scoreLevelEl = document.getElementById('score-level');
 
   const menuSelectedEl = document.getElementById('menu-selected-level');
   const levelsSummaryEl = document.getElementById('levels-selected-summary');
@@ -145,11 +153,38 @@ export function createHudController(actions) {
       state.mode === GAME_STATE.DETECTED ||
       state.mode === GAME_STATE.CLEAR;
 
+    if (hudScoreEl) {
+      hudScoreEl.textContent = `PTS ${state.score || 0}`;
+    }
+
     if (hudObjectivesEl) {
       const done = state.objectivesCollected || 0;
       const total = state.objectivesTotal || 0;
       hudObjectivesEl.textContent = state.exitUnlocked ? `EXIT OPEN` : `OBJ ${done}/${total}`;
       hudObjectivesEl.classList.toggle('is-complete', Boolean(state.exitUnlocked));
+    }
+
+    // Dynamic tutorial instruction banner for Level 1 (Training Room)
+    const showTutorial = state.mode === GAME_STATE.PLAYING && level.id === 'sec-01';
+    if (hudTutorialEl && hudTutorialTextEl) {
+      hudTutorialEl.classList.toggle('is-hidden', !showTutorial);
+      if (showTutorial) {
+        const isAlert = state.detectionLevel > 0.1;
+        hudTutorialEl.classList.toggle('is-alert', isAlert);
+        if (isAlert) {
+          hudTutorialTextEl.textContent =
+            'ALERT! Step back behind a solid wall to break the guard’s line of sight.';
+        } else if (state.exitUnlocked) {
+          hudTutorialTextEl.textContent =
+            'KEYCARD secured (+100 PTS)! The blast door is open — head into the green EXIT pad.';
+        } else if (state.entities.player && state.entities.player.x > 400) {
+          hudTutorialTextEl.textContent =
+            'Watch the guard’s arrow and wait until the cone turns away, then cross to the KEYCARD.';
+        } else {
+          hudTutorialTextEl.textContent =
+            'Use WASD or Arrow keys to move (hold Shift to sneak). Wait behind cover and watch the guard.';
+        }
+      }
     }
 
     // Sync live detection meter bar
@@ -185,15 +220,23 @@ export function createHudController(actions) {
     }
 
     if (clearDetailEl) {
-      clearDetailEl.textContent = `${level.code} (${level.name}) extracted cleanly without detection.`;
+      clearDetailEl.textContent = `${level.code} (${level.name}) completed!`;
+    }
+    if (state.scoreBreakdown) {
+      if (scoreObjEl) scoreObjEl.textContent = `+${state.scoreBreakdown.objectiveScore}`;
+      if (scoreExtEl) scoreExtEl.textContent = `+${state.scoreBreakdown.extractionBonus}`;
+      if (scoreStealthEl) scoreStealthEl.textContent = `+${state.scoreBreakdown.stealthBonus}`;
+      if (scoreSpeedEl) scoreSpeedEl.textContent = `+${state.scoreBreakdown.speedBonus}`;
+      if (scoreLevelEl) scoreLevelEl.textContent = `${state.scoreBreakdown.levelTotal} PTS`;
     }
     if (clearTimeEl) {
-      clearTimeEl.textContent = `TIME: ${state.elapsedTime.toFixed(1)}s`;
+      clearTimeEl.textContent = `TIME: ${state.elapsedTime.toFixed(1)}s  •  TOTAL: ${state.totalScore || 0} PTS`;
     }
     if (nextLevelBtn) {
       const currentIdx = LEVELS.findIndex((l) => l.id === state.selectedLevelId);
       const hasNext = currentIdx >= 0 && currentIdx < LEVELS.length - 1;
-      nextLevelBtn.style.display = hasNext ? '' : 'none';
+      nextLevelBtn.textContent = hasNext ? 'Continue' : 'Finish Mission';
+      nextLevelBtn.style.display = '';
     }
 
     show(menuScreen, state.mode === GAME_STATE.MENU);
@@ -204,6 +247,7 @@ export function createHudController(actions) {
     show(clearScreen, state.mode === GAME_STATE.CLEAR);
 
     show(hudSectorEl, inMission);
+    show(hudScoreEl, inMission);
     show(hudObjectivesEl, inMission);
     show(hudGameActionsEl, state.mode === GAME_STATE.PLAYING || state.mode === GAME_STATE.PAUSED);
     show(hudAlertMeterEl, inMission);

@@ -101,6 +101,7 @@ export function updateDetection(state, dt) {
   }
 
   state.detectionLevel = maxAlert;
+  state.peakAlert = Math.max(state.peakAlert || 0, maxAlert);
   state.highestAlertGuard = highestGuard ? highestGuard.id : null;
 
   if (spottedNow) {
