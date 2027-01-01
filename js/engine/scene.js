@@ -162,6 +162,11 @@ function renderMissionArena(ctx, width, height, state) {
   ctx.fillText(level.name.toUpperCase(), centerX, centerY + 28);
   ctx.restore();
 
+  // Subtle floor training hints (shown on beginner Training Room)
+  if (level.floorHints && level.floorHints.length > 0) {
+    drawFloorHints(ctx, level.floorHints);
+  }
+
   // Player spawn pad marker
   drawSpawnMarker(ctx, level.playerSpawn.x, level.playerSpawn.y, level.accent);
 
@@ -252,6 +257,28 @@ function renderMissionArena(ctx, width, height, state) {
   if (state.pointer.inside) {
     drawPointerCrosshair(ctx, state.pointer.x, state.pointer.y);
   }
+}
+
+function drawFloorHints(ctx, hints) {
+  ctx.save();
+  ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  for (const hint of hints) {
+    const metrics = ctx.measureText(hint.text);
+    const padX = 8;
+    const boxW = metrics.width + padX * 2;
+    ctx.fillStyle = 'rgba(7, 13, 24, 0.72)';
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(hint.x - boxW / 2, hint.y - 11, boxW, 20, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(167, 243, 208, 0.85)';
+    ctx.fillText(hint.text, hint.x, hint.y + 3);
+  }
+  ctx.restore();
 }
 
 function drawSpawnMarker(ctx, x, y, color) {
