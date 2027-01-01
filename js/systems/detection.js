@@ -105,7 +105,7 @@ export function updateDetection(state, dt) {
   state.highestAlertGuard = highestGuard ? highestGuard.id : null;
 
   if (spottedNow) {
-    state.mode = GAME_STATE.DETECTED;
+    state.mode = GAME_STATE.CAUGHT;
     state.alertFlash = 1;
     return true;
   }

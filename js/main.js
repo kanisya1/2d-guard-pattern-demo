@@ -60,9 +60,9 @@ function bootstrap() {
     if (
       state.mode === GAME_STATE.PLAYING ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CAUGHT ||
       state.mode === GAME_STATE.TIMEOUT ||
-      state.mode === GAME_STATE.CLEAR
+      state.mode === GAME_STATE.COMPLETED
     ) {
       restartMission();
     }
@@ -73,9 +73,9 @@ function bootstrap() {
       state.mode === GAME_STATE.INSTRUCTIONS ||
       state.mode === GAME_STATE.LEVEL_SELECT ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CAUGHT ||
       state.mode === GAME_STATE.TIMEOUT ||
-      state.mode === GAME_STATE.CLEAR
+      state.mode === GAME_STATE.COMPLETED
     ) {
       goToMenu();
     } else if (state.mode === GAME_STATE.PLAYING) {
@@ -210,9 +210,9 @@ function bootstrap() {
       }
     } else if (
       state.mode !== GAME_STATE.PAUSED &&
-      state.mode !== GAME_STATE.DETECTED &&
+      state.mode !== GAME_STATE.CAUGHT &&
       state.mode !== GAME_STATE.TIMEOUT &&
-      state.mode !== GAME_STATE.CLEAR
+      state.mode !== GAME_STATE.COMPLETED
     ) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }

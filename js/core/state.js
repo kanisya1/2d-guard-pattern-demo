@@ -123,11 +123,32 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.exitUnlocked = state.objectivesTotal === 0;
 }
 
+const VALID_TRANSITIONS = Object.freeze({
+  [GAME_STATE.MENU]: [GAME_STATE.INSTRUCTIONS, GAME_STATE.LEVEL_SELECT, GAME_STATE.PLAYING],
+  [GAME_STATE.INSTRUCTIONS]: [GAME_STATE.MENU, GAME_STATE.PLAYING],
+  [GAME_STATE.LEVEL_SELECT]: [GAME_STATE.MENU, GAME_STATE.PLAYING],
+  [GAME_STATE.PLAYING]: [
+    GAME_STATE.PAUSED,
+    GAME_STATE.COMPLETED,
+    GAME_STATE.CAUGHT,
+    GAME_STATE.TIMEOUT,
+    GAME_STATE.MENU,
+  ],
+  [GAME_STATE.PAUSED]: [GAME_STATE.PLAYING, GAME_STATE.MENU],
+  [GAME_STATE.COMPLETED]: [GAME_STATE.PLAYING, GAME_STATE.MENU],
+  [GAME_STATE.CAUGHT]: [GAME_STATE.PLAYING, GAME_STATE.MENU],
+  [GAME_STATE.TIMEOUT]: [GAME_STATE.PLAYING, GAME_STATE.MENU],
+});
+
 /**
- * Transitions the game mode cleanly between defined GAME_STATE values.
+ * Transitions the game mode cleanly between allowed GAME_STATE values.
  */
 export function setGameMode(state, nextMode) {
-  if (Object.values(GAME_STATE).includes(nextMode)) {
+  if (state.mode === nextMode) return true;
+  const allowed = VALID_TRANSITIONS[state.mode];
+  if (allowed && allowed.includes(nextMode)) {
     state.mode = nextMode;
+    return true;
   }
+  return false;
 }

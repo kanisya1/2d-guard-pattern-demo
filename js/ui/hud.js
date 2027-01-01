@@ -158,9 +158,9 @@ export function createHudController(actions) {
     const inMission =
       state.mode === GAME_STATE.PLAYING ||
       state.mode === GAME_STATE.PAUSED ||
-      state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.CAUGHT ||
       state.mode === GAME_STATE.TIMEOUT ||
-      state.mode === GAME_STATE.CLEAR;
+      state.mode === GAME_STATE.COMPLETED;
 
     if (hudTimerEl) {
       const showTimer = inMission && state.hasTimer;
@@ -222,8 +222,8 @@ export function createHudController(actions) {
       }
     }
     if (hudAlertLabelEl) {
-      if (state.mode === GAME_STATE.DETECTED || alertPct >= 99) {
-        hudAlertLabelEl.textContent = 'SPOTTED';
+      if (state.mode === GAME_STATE.CAUGHT || alertPct >= 99) {
+        hudAlertLabelEl.textContent = 'CAUGHT';
         hudAlertLabelEl.dataset.level = 'danger';
       } else if (alertPct >= 10) {
         hudAlertLabelEl.textContent = `ALERT ${alertPct}%`;
@@ -235,10 +235,10 @@ export function createHudController(actions) {
     }
 
     if (detectedDetailEl && state.spottedBy) {
-      detectedDetailEl.textContent = `${state.spottedBy} spotted you in ${level.code} (${level.name}). Watch the patrol direction and wait for the cone to turn away.`;
+      detectedDetailEl.textContent = `${state.spottedBy} caught you in ${level.code} (${level.name}). Study the patrol route and stay behind cover.`;
     }
     if (detectedTimeEl) {
-      detectedTimeEl.textContent = `ELAPSED: ${state.elapsedTime.toFixed(1)}s`;
+      detectedTimeEl.textContent = `TIME: ${state.elapsedTime.toFixed(1)}s  •  OBJ: ${state.objectivesCollected || 0}/${state.objectivesTotal || 0}`;
     }
 
     if (clearDetailEl) {
@@ -272,9 +272,9 @@ export function createHudController(actions) {
     show(instructionsScreen, state.mode === GAME_STATE.INSTRUCTIONS);
     show(levelsScreen, state.mode === GAME_STATE.LEVEL_SELECT);
     show(pauseScreen, state.mode === GAME_STATE.PAUSED);
-    show(detectedScreen, state.mode === GAME_STATE.DETECTED);
+    show(detectedScreen, state.mode === GAME_STATE.CAUGHT);
     show(timeoutScreen, state.mode === GAME_STATE.TIMEOUT);
-    show(clearScreen, state.mode === GAME_STATE.CLEAR);
+    show(clearScreen, state.mode === GAME_STATE.COMPLETED);
 
     show(hudSectorEl, inMission);
     show(hudScoreEl, inMission);

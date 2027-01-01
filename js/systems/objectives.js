@@ -79,7 +79,7 @@ export function updateObjectivesAndExit(state) {
         speedBonus,
         levelTotal,
       };
-      state.mode = GAME_STATE.CLEAR;
+      state.mode = GAME_STATE.COMPLETED;
       return true;
     }
   }

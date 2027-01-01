@@ -229,13 +229,13 @@ body {
   background: rgba(245, 158, 11, 0.12);
 }
 
-.hud-badge[data-state="DETECTED"] {
+.hud-badge[data-state="CAUGHT"] {
   border-color: rgba(244, 63, 94, 0.75);
   color: #fda4af;
   background: rgba(244, 63, 94, 0.22);
 }
 
-.hud-badge[data-state="CLEAR"] {
+.hud-badge[data-state="COMPLETED"] {
   border-color: rgba(52, 211, 153, 0.75);
   color: #6ee7b7;
   background: rgba(52, 211, 153, 0.18);
