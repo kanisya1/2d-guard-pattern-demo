@@ -1,5 +1,6 @@
 import { GAME_STATE } from './config.js';
 import { LEVELS, getLevelById } from './levels.js';
+import { createPlayer } from '../entities/player.js';
 
 /**
  * Creates the centralized runtime state object for the game.
@@ -56,14 +57,16 @@ export function selectLevel(state, levelId) {
 }
 
 /**
- * Resets active mission timers/entities and stays in the specified mode.
+ * Resets active mission timers/entities and spawns the player for the selected level.
  */
 export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
+  const level = getLevelById(state.selectedLevelId);
+
   state.mode = targetMode;
   state.elapsedTime = 0;
-  state.entities.player = null;
+  state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
   state.entities.guards = [];
-  state.entities.obstacles = [];
+  state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
   state.entities.objectives = [];
 }
 

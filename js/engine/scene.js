@@ -1,5 +1,7 @@
 import { GAME_CONFIG, GAME_STATE, PALETTE } from '../core/config.js';
+import { ARENA_BOUNDS } from '../core/levels.js';
 import { getSelectedLevel } from '../core/state.js';
+import { drawPlayer } from '../entities/player.js';
 
 /**
  * Renders the animated dark security-facility backdrop and mission arena shell.
@@ -115,11 +117,7 @@ function renderFacilityBackdrop(ctx, width, height, state) {
 }
 
 function renderMissionArena(ctx, width, height, state) {
-  const pad = GAME_CONFIG.arenaPadding;
-  const arenaX = pad;
-  const arenaY = pad + 12;
-  const arenaW = width - pad * 2;
-  const arenaH = height - pad * 2 - 12;
+  const { x: arenaX, y: arenaY, w: arenaW, h: arenaH } = ARENA_BOUNDS;
   const centerX = arenaX + arenaW / 2;
   const centerY = arenaY + arenaH / 2;
   const level = getSelectedLevel(state);
@@ -131,71 +129,130 @@ function renderMissionArena(ctx, width, height, state) {
   // Tactical grid inside arena
   drawGrid(ctx, arenaX, arenaY, arenaW, arenaH, GAME_CONFIG.gridSize);
 
-  // Subtle sweeping patrol placeholder cone in arena
-  drawSecurityCone(
-    ctx,
-    centerX,
-    centerY,
-    Math.min(arenaW, arenaH) * 0.34,
-    0.58,
-    state.radarAngle,
-    PALETTE.coneCyan,
-    'rgba(56, 189, 248, 0.35)'
-  );
-
-  // Concentric radar rings
-  drawRadarSweep(ctx, centerX, centerY, Math.min(arenaW, arenaH) * 0.34, state.radarAngle);
-
-  // Drifting particles
+  // Subtle floorplan ambient particles
   drawParticles(ctx, state.particles);
 
   // Scanline sweep when playing
   if (state.mode === GAME_STATE.PLAYING) {
-    const scanProgress = (state.elapsedTime * 0.24) % 1;
+    const scanProgress = (state.elapsedTime * 0.22) % 1;
     const scanY = arenaY + scanProgress * arenaH;
     const gradient = ctx.createLinearGradient(0, scanY - 24, 0, scanY + 24);
     gradient.addColorStop(0, 'rgba(56, 189, 248, 0)');
-    gradient.addColorStop(0.5, PALETTE.scanline);
+    gradient.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
     gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(arenaX, scanY - 24, arenaW, 48);
   }
 
+  // Subtle sector watermark in background center
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.font = '800 30px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillText(level.code, centerX, centerY + 6);
+  ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillText(level.name.toUpperCase(), centerX, centerY + 28);
+  ctx.restore();
+
+  // Player spawn pad marker
+  drawSpawnMarker(ctx, level.playerSpawn.x, level.playerSpawn.y, level.accent);
+
+  // Facility obstacles / interior walls
+  drawObstacles(ctx, state.entities.obstacles);
+
+  // Render player operative
+  if (state.entities.player) {
+    drawPlayer(ctx, state.entities.player, state.ambientTime);
+  }
+
   // Arena border and corner brackets
   ctx.strokeStyle = PALETTE.arenaBorder;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 2;
   ctx.strokeRect(arenaX, arenaY, arenaW, arenaH);
   drawCornerBrackets(ctx, arenaX, arenaY, arenaW, arenaH, 20);
 
-  // Center standby readout showing the chosen level
-  ctx.save();
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(centerX - 10, centerY);
-  ctx.lineTo(centerX + 10, centerY);
-  ctx.moveTo(centerX, centerY - 10);
-  ctx.lineTo(centerX, centerY + 10);
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = level.accent;
-  ctx.font = '700 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-  ctx.fillText(`${level.code} // ${level.name.toUpperCase()}`, centerX, centerY + 34);
-
-  ctx.fillStyle = PALETTE.textMuted;
-  ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-  ctx.fillText(
-    `THREAT: ${level.difficulty}  •  GUARDS: ${level.guards}  •  CAMERAS: ${level.cameras}  •  PHASE 3 ENTITIES READY`,
-    centerX,
-    centerY + 56
-  );
-  ctx.restore();
+  // Subtle player position/stance readout inside top-right of arena
+  if (state.entities.player) {
+    const p = state.entities.player;
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+    const stance = p.isCrouching ? 'SNEAK' : p.isMoving ? 'MOVE' : 'HOLD';
+    ctx.fillText(
+      `POS ${Math.round(p.x)},${Math.round(p.y)}  •  ${stance}`,
+      arenaX + arenaW - 14,
+      arenaY + 20
+    );
+    ctx.restore();
+  }
 
   // Pointer crosshair inside canvas
   if (state.pointer.inside) {
     drawPointerCrosshair(ctx, state.pointer.x, state.pointer.y);
   }
+}
+
+function drawSpawnMarker(ctx, x, y, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(x, y, 24, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.55;
+  ctx.fillText('ENTRY', x, y + 36);
+  ctx.restore();
+}
+
+function drawObstacles(ctx, obstacles) {
+  ctx.save();
+  for (const obs of obstacles) {
+    // Drop shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.fillRect(obs.x + 5, obs.y + 6, obs.w, obs.h);
+
+    // Metallic dark slate body
+    const grad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.h);
+    grad.addColorStop(0, '#1e293b');
+    grad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+    // Inner inset frame
+    if (obs.w > 24 && obs.h > 24) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(obs.x + 5, obs.y + 5, obs.w - 10, obs.h - 10);
+    }
+
+    // Top highlight bevel
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+    ctx.fillRect(obs.x, obs.y, obs.w, 3);
+
+    // Crisp outer border
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+
+    // Optional label on larger structures
+    if (obs.label && obs.w >= 56 && obs.h >= 40) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(obs.label, obs.x + obs.w / 2, obs.y + obs.h / 2);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+  ctx.restore();
 }
 
 function drawGrid(ctx, x, y, w, h, step) {
