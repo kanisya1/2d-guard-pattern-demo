@@ -206,6 +206,17 @@ body {
   background: rgba(56, 189, 248, 0.16);
 }
 
+.hud-sound-btn {
+  pointer-events: auto;
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.hud-sound-btn.is-muted {
+  border-color: rgba(148, 163, 184, 0.3);
+  color: var(--text-muted);
+}
+
 .hud-badge {
   padding: 3px 9px;
   border-radius: 999px;

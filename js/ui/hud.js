@@ -19,6 +19,7 @@ export function createHudController(actions) {
   const hudAlertLabelEl = document.getElementById('hud-alert-label');
   const hudAlertFillEl = document.getElementById('hud-alert-fill');
   const hudStatusMsgEl = document.getElementById('hud-status-message');
+  const hudSoundBtn = document.getElementById('btn-sound');
   const hudTutorialEl = document.getElementById('hud-tutorial');
   const hudTutorialTextEl = document.getElementById('hud-tutorial-text');
 
@@ -88,8 +89,25 @@ export function createHudController(actions) {
   function bindClick(id, handler) {
     const el = document.getElementById(id);
     if (el && typeof handler === 'function') {
-      el.addEventListener('click', handler);
+      el.addEventListener('click', () => {
+        if (typeof actions.onUiClick === 'function') actions.onUiClick();
+        handler();
+      });
     }
+  }
+
+  if (hudSoundBtn && typeof actions.onToggleSound === 'function') {
+    hudSoundBtn.addEventListener('click', () => {
+      const enabled = actions.onToggleSound();
+      updateSoundButton(enabled);
+    });
+  }
+
+  function updateSoundButton(enabled) {
+    if (!hudSoundBtn) return;
+    hudSoundBtn.textContent = enabled ? 'SFX ON' : 'MUTED';
+    hudSoundBtn.setAttribute('aria-pressed', String(enabled));
+    hudSoundBtn.classList.toggle('is-muted', !enabled);
   }
 
   // Main Menu buttons
@@ -324,5 +342,6 @@ export function createHudController(actions) {
 
   return {
     sync,
+    updateSoundButton,
   };
 }
