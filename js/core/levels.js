@@ -72,8 +72,9 @@ export const LEVELS = Object.freeze([
     difficulty: 'MODERATE',
     guards: 4,
     cameras: 2,
-    brief: 'Narrow corridors and 4 guards at varied speeds. Time overlapping patrol loops.',
+    brief: 'Narrow corridors, shifting barriers, and 4 guards. Extract before time expires.',
     accent: '#38bdf8',
+    timeLimit: 75,
     playerSpawn: Object.freeze({ x: 118, y: 588 }),
     objectives: Object.freeze([
       { id: 'OBJ-1', x: 124, y: 124, radius: 12, label: 'KEY A' },

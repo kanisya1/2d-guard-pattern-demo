@@ -28,6 +28,7 @@
           </div>
 
           <div class="hud-metrics">
+            <span id="hud-timer" class="hud-timer-chip is-hidden" aria-label="Time remaining">01:15</span>
             <span id="hud-score" class="hud-score-chip is-hidden">PTS 0</span>
             <span id="hud-objectives" class="hud-obj-chip is-hidden">OBJ 0/1</span>
             <div id="hud-alert-meter" class="alert-meter is-hidden" aria-label="Detection meter">
@@ -192,6 +193,23 @@
             <div class="pause-actions">
               <button id="btn-retry" class="btn btn-danger" type="button">Retry Sector</button>
               <button id="btn-detected-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: Timeout Overlay -->
+        <section id="screen-timeout" class="screen-overlay is-hidden" aria-label="Time Expired">
+          <div class="timeout-panel">
+            <p class="timeout-eyebrow">LOCKDOWN INITIATED // TIMEOUT</p>
+            <h2 class="timeout-title">TIME EXPIRED</h2>
+            <p id="timeout-detail" class="dialog-lead">
+              The security countdown reached zero before extraction. Observe the routes and move faster through open windows.
+            </p>
+            <p id="timeout-meta" class="timeout-meta">OBJECTIVES: 0/2</p>
+
+            <div class="pause-actions">
+              <button id="btn-timeout-retry" class="btn btn-warning" type="button">Restart Level</button>
+              <button id="btn-timeout-menu" class="btn btn-ghost" type="button">Main Menu</button>
             </div>
           </div>
         </section>

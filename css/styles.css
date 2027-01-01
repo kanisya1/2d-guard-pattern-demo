@@ -241,6 +241,97 @@ body {
   background: rgba(52, 211, 153, 0.18);
 }
 
+.hud-badge[data-state="TIMEOUT"] {
+  border-color: rgba(245, 158, 11, 0.8);
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.2);
+}
+
+.hud-timer-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+  background: rgba(14, 116, 144, 0.28);
+  min-width: 58px;
+  text-align: center;
+}
+
+.hud-timer-chip.is-warning {
+  border-color: rgba(245, 158, 11, 0.85);
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.35);
+}
+
+.hud-timer-chip.is-critical {
+  border-color: rgba(244, 63, 94, 0.9);
+  color: #ffe4e6;
+  background: rgba(190, 18, 60, 0.45);
+  animation: pulseTimer 0.75s ease-in-out infinite;
+}
+
+@keyframes pulseTimer {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+  50% { transform: scale(1.05); box-shadow: 0 0 14px rgba(244, 63, 94, 0.55); }
+}
+
+/* Timeout Overlay Panel */
+.timeout-panel {
+  width: min(100%, 420px);
+  padding: 28px 30px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  background: rgba(22, 14, 6, 0.94);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(245, 158, 11, 0.22);
+  animation: panelFadeIn 180ms ease-out;
+}
+
+.timeout-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.timeout-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  letter-spacing: 0.12em;
+  font-weight: 900;
+  color: #fffbeb;
+  text-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
+}
+
+.timeout-meta {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  color: #fde68a;
+}
+
+.btn-warning {
+  border: 1px solid rgba(245, 158, 11, 0.85);
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.65) 0%, rgba(245, 158, 11, 0.35) 100%);
+  color: #fffbeb;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+}
+
+.btn-warning:hover {
+  border-color: #fde68a;
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.85) 0%, rgba(245, 158, 11, 0.5) 100%);
+}
+
 .hud-obj-chip {
   padding: 3px 9px;
   border-radius: 999px;

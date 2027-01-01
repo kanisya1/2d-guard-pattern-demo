@@ -11,6 +11,8 @@ export function createGameState() {
     mode: GAME_STATE.MENU,
     selectedLevelId: LEVELS[0].id,
     elapsedTime: 0,
+    timeRemaining: null,
+    hasTimer: false,
     ambientTime: 0,
     detectionLevel: 0,
     peakAlert: 0,
@@ -81,6 +83,8 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
 
   state.mode = targetMode;
   state.elapsedTime = 0;
+  state.hasTimer = typeof level.timeLimit === 'number' && level.timeLimit > 0;
+  state.timeRemaining = state.hasTimer ? level.timeLimit : null;
   state.detectionLevel = 0;
   state.peakAlert = 0;
   state.spottedBy = null;

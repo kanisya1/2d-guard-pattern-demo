@@ -19,6 +19,7 @@ export const GAME_STATE = Object.freeze({
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
   DETECTED: 'DETECTED',
+  TIMEOUT: 'TIMEOUT',
   CLEAR: 'CLEAR',
 });
 

@@ -61,6 +61,7 @@ function bootstrap() {
       state.mode === GAME_STATE.PLAYING ||
       state.mode === GAME_STATE.PAUSED ||
       state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.TIMEOUT ||
       state.mode === GAME_STATE.CLEAR
     ) {
       restartMission();
@@ -73,6 +74,7 @@ function bootstrap() {
       state.mode === GAME_STATE.LEVEL_SELECT ||
       state.mode === GAME_STATE.PAUSED ||
       state.mode === GAME_STATE.DETECTED ||
+      state.mode === GAME_STATE.TIMEOUT ||
       state.mode === GAME_STATE.CLEAR
     ) {
       goToMenu();
@@ -171,6 +173,22 @@ function bootstrap() {
     if (state.mode === GAME_STATE.PLAYING) {
       state.elapsedTime += dt;
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
+
+      // Update countdown timer on timed levels (e.g. Level 2)
+      let timerChanged = false;
+      if (state.hasTimer && state.timeRemaining !== null) {
+        const prevCeil = Math.ceil(state.timeRemaining);
+        state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+        if (Math.ceil(state.timeRemaining) !== prevCeil) {
+          timerChanged = true;
+        }
+        if (state.timeRemaining <= 0) {
+          state.mode = GAME_STATE.TIMEOUT;
+          hud.sync(state);
+          return;
+        }
+      }
+
       updateShiftingGeometry(state, dt);
       updatePlayerMovement(state, input, dt);
       if (state.entities.player) {
@@ -181,12 +199,19 @@ function bootstrap() {
       const prevLevel = state.detectionLevel;
       const objChanged = updateObjectivesAndExit(state);
       const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
-      if (objChanged || spotted || Math.abs(state.detectionLevel - prevLevel) > 0.005 || levelNeedsTutorialRefresh(state)) {
+      if (
+        timerChanged ||
+        objChanged ||
+        spotted ||
+        Math.abs(state.detectionLevel - prevLevel) > 0.005 ||
+        levelNeedsTutorialRefresh(state)
+      ) {
         hud.sync(state);
       }
     } else if (
       state.mode !== GAME_STATE.PAUSED &&
       state.mode !== GAME_STATE.DETECTED &&
+      state.mode !== GAME_STATE.TIMEOUT &&
       state.mode !== GAME_STATE.CLEAR
     ) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
