@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0329: GUARD PATTERN</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <main class="viewport" aria-label="Game Viewport">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="1280" height="720">
+          Your browser does not support the HTML5 Canvas element.
+        </canvas>
+
+        <!-- Minimal HUD overlay -->
+        <header class="hud-bar" aria-live="polite">
+          <div class="hud-brand">
+            <span class="hud-code">G0329</span>
+            <span class="hud-divider">/</span>
+            <span class="hud-title">GUARD PATTERN</span>
+          </div>
+
+          <div class="hud-metrics">
+            <span id="hud-status" class="hud-badge" data-state="READY">READY</span>
+            <span id="hud-fps" class="hud-metric">60 FPS</span>
+          </div>
+        </header>
+
+        <!-- Single-screen start / pause overlay -->
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <p class="overlay-eyebrow">PHASE 1 &middot; ENVIRONMENT READY</p>
+            <h1 class="overlay-title">GUARD PATTERN</h1>
+            <p class="overlay-subtitle">
+              Single-screen 2D Canvas architecture initialized.
+            </p>
+            <div class="overlay-actions">
+              <button id="btn-start" class="btn btn-primary" type="button">
+                Start Loop
+              </button>
+              <button id="btn-reset" class="btn btn-ghost" type="button">
+                Reset
+              </button>
+            </div>
+            <p class="overlay-hint">
+              Press <kbd>Space</kbd> to toggle run/pause &middot; <kbd>R</kbd> to reset
+            </p>
+          </div>
+        </div>
+
+        <footer class="hud-footer">
+          <span class="hud-hint"><kbd>Space</kbd> Run / Pause</span>
+          <span class="hud-hint"><kbd>R</kbd> Reset</span>
+          <span id="hud-resolution" class="hud-metric">1280 &times; 720</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
