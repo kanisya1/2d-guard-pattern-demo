@@ -48,6 +48,10 @@ export function createHudController(actions) {
   const scoreLevelEl = document.getElementById('score-level');
 
   const menuSelectedEl = document.getElementById('menu-selected-level');
+  const menuLevelDiffEl = document.getElementById('menu-level-diff');
+  const menuStatGuardsEl = document.getElementById('menu-stat-guards');
+  const menuStatClearedEl = document.getElementById('menu-stat-cleared');
+  const menuStatScoreEl = document.getElementById('menu-stat-score');
   const levelsSummaryEl = document.getElementById('levels-selected-summary');
   const pauseSectorEl = document.getElementById('pause-sector-label');
   const levelGridEl = document.getElementById('level-grid');
@@ -168,9 +172,22 @@ export function createHudController(actions) {
       fpsEl.textContent = `${state.fps} FPS`;
     }
 
-    // Update active sector text everywhere
+    // Update active sector text & front dashboard telemetry
     const label = `${level.code} — ${level.name.toUpperCase()}`;
     if (menuSelectedEl) menuSelectedEl.textContent = label;
+    if (menuLevelDiffEl) {
+      menuLevelDiffEl.textContent = level.difficulty;
+      menuLevelDiffEl.style.color = level.accent;
+      menuLevelDiffEl.style.borderColor = level.accent;
+    }
+    if (menuStatGuardsEl) menuStatGuardsEl.textContent = String(level.guards);
+    if (menuStatClearedEl) {
+      const clearedCount = state.progression ? state.progression.completedIds.length : 0;
+      menuStatClearedEl.textContent = `${clearedCount} / ${LEVELS.length}`;
+    }
+    if (menuStatScoreEl) {
+      menuStatScoreEl.textContent = String(state.totalScore || 0);
+    }
     if (levelsSummaryEl) {
       levelsSummaryEl.textContent = `Selected: ${level.code} — ${level.name}  •  TOTAL: ${state.totalScore || 0} PTS`;
     }

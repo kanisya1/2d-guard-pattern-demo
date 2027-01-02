@@ -54,45 +54,93 @@
           GUARD NEARBY
         </div>
 
-        <!-- SCREEN: Main Menu -->
+        <!-- SCREEN: Main Menu (Tactical Command Dashboard) -->
         <section id="screen-menu" class="screen-overlay" aria-label="Main Menu">
-          <div class="menu-panel">
-            <div class="eyebrow-pill">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>SECURITY FACILITY &middot; ONLINE</span>
+          <div class="dashboard-shell">
+            <!-- Left Hero & Command Actions -->
+            <div class="dashboard-hero">
+              <div class="eyebrow-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>FACILITY GRID ONLINE &middot; G0329</span>
+              </div>
+
+              <h1 class="hero-title" data-text="GUARD PATTERN">
+                <span class="hero-line-top">GUARD</span>
+                <span class="hero-line-bottom">PATTERN</span>
+              </h1>
+              <div class="hero-accent-bar" aria-hidden="true"></div>
+              <p class="hero-tagline">
+                Observe patrol routes. Time the crossing. Extract unseen.
+              </p>
+
+              <nav class="menu-buttons" aria-label="Primary menu actions">
+                <button id="btn-start-mission" class="btn btn-primary btn-menu btn-cta" type="button">
+                  <span class="btn-index">01</span>
+                  <span class="btn-text">Start Mission</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+
+                <button id="btn-level-select" class="btn btn-secondary btn-menu" type="button">
+                  <span class="btn-index">02</span>
+                  <span class="btn-text">Level Selection</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+
+                <button id="btn-instructions" class="btn btn-secondary btn-menu" type="button">
+                  <span class="btn-index">03</span>
+                  <span class="btn-text">Instructions</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+              </nav>
             </div>
 
-            <h1 class="hero-title" data-text="GUARD PATTERN">GUARD PATTERN</h1>
-            <p class="hero-tagline">INFILTRATE &middot; OBSERVE &middot; EVADE</p>
+            <!-- Right Live Tactical Briefing Card -->
+            <aside class="dashboard-intel" aria-label="Active sector briefing">
+              <div class="intel-header">
+                <div>
+                  <span class="intel-kicker">ACTIVE SECTOR</span>
+                  <div id="menu-selected-level" class="intel-sector">SEC-01 &mdash; TRAINING ROOM</div>
+                </div>
+                <span id="menu-level-diff" class="intel-diff-badge">EASY</span>
+              </div>
 
-            <div class="selected-sector-bar">
-              <span class="selected-label">ACTIVE SECTOR</span>
-              <span id="menu-selected-level" class="selected-value">SEC-01 &mdash; TRAINING ROOM</span>
-            </div>
+              <div class="intel-radar-wrap" aria-hidden="true">
+                <div class="intel-radar">
+                  <span class="radar-ring radar-ring-1"></span>
+                  <span class="radar-ring radar-ring-2"></span>
+                  <span class="radar-sweep"></span>
+                  <span class="radar-blip radar-blip-1"></span>
+                  <span class="radar-blip radar-blip-2"></span>
+                  <span class="radar-center"></span>
+                </div>
+                <div class="intel-radar-meta">
+                  <span class="intel-live-tag">LIVE SURVEILLANCE</span>
+                  <span class="intel-coords">4 SECTORS &middot; 1280&times;720</span>
+                </div>
+              </div>
 
-            <nav class="menu-buttons" aria-label="Primary menu actions">
-              <button id="btn-start-mission" class="btn btn-primary btn-menu" type="button">
-                <span class="btn-index">01</span>
-                <span class="btn-text">Start Mission</span>
-                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-              </button>
+              <div class="intel-stats">
+                <div class="stat-tile">
+                  <span class="stat-label">GUARDS</span>
+                  <strong id="menu-stat-guards" class="stat-value">1</strong>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-label">CLEARED</span>
+                  <strong id="menu-stat-cleared" class="stat-value">0 / 4</strong>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-label">CAREER PTS</span>
+                  <strong id="menu-stat-score" class="stat-value stat-gold">0</strong>
+                </div>
+              </div>
 
-              <button id="btn-instructions" class="btn btn-secondary btn-menu" type="button">
-                <span class="btn-index">02</span>
-                <span class="btn-text">Instructions</span>
-                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-              </button>
-
-              <button id="btn-level-select" class="btn btn-secondary btn-menu" type="button">
-                <span class="btn-index">03</span>
-                <span class="btn-text">Level Selection</span>
-                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-              </button>
-            </nav>
-
-            <p class="menu-footnote">
-              Clearance Level: <strong>ALPHA</strong> &middot; Phase 2 Interface Active
-            </p>
+              <div class="intel-controls">
+                <span><kbd>WASD</kbd> Move</span>
+                <span><kbd>Shift</kbd> Sneak</span>
+                <span><kbd>Space</kbd> Pause</span>
+                <span><kbd>R</kbd> Retry</span>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -310,6 +358,16 @@
     </main>
   </div>
 
+  <script>
+    if (window.location.protocol === 'file:') {
+      window.addEventListener('DOMContentLoaded', function () {
+        var bar = document.createElement('div');
+        bar.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 18px;border-radius:10px;background:#3f121a;border:1px solid #f43f5e;color:#ffe4e6;font:600 13px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,0.7);text-align:center;';
+        bar.innerHTML = 'Open via local server for buttons &amp; game to run: <strong style="color:#7dd3fc">http://localhost:8080/</strong>';
+        document.body.appendChild(bar);
+      });
+    }
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
