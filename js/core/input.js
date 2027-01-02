@@ -20,6 +20,10 @@ export function createInputManager(canvas, logicalSize, callbacks = {}) {
         callbacks.onReset();
       } else if (code === 'Escape' && typeof callbacks.onEscape === 'function') {
         callbacks.onEscape();
+      } else if (code === 'KeyE' && typeof callbacks.onSmoke === 'function') {
+        callbacks.onSmoke();
+      } else if (code === 'KeyQ' && typeof callbacks.onBoost === 'function') {
+        callbacks.onBoost();
       }
     }
   }

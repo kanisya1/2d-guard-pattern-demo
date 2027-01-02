@@ -353,9 +353,22 @@ function renderMissionArena(ctx, width, height, state) {
     drawObjective(ctx, obj, state.ambientTime);
   }
 
-  // Render player operative
+  // Render player operative with equipped dress & active shield bubble
   if (state.entities.player) {
-    drawPlayer(ctx, state.entities.player, state.ambientTime);
+    drawPlayer(ctx, state.entities.player, state.ambientTime, state.shieldActive);
+  }
+
+  // Active smoke bomb concealment clouds
+  for (const cloud of state.smokeClouds || []) {
+    const fade = Math.max(0, Math.min(1, cloud.life / 1.2));
+    const grad = ctx.createRadialGradient(cloud.x, cloud.y, 12, cloud.x, cloud.y, cloud.radius);
+    grad.addColorStop(0, `rgba(209, 250, 229, ${0.58 * fade})`);
+    grad.addColorStop(0.55, `rgba(148, 163, 184, ${0.42 * fade})`);
+    grad.addColorStop(1, 'rgba(15, 23, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cloud.x, cloud.y, cloud.radius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Render animated security guards on top

@@ -3,7 +3,7 @@
  * with animated legs, swinging arms, natural skin/hair, and fitted stealth jacket.
  */
 
-export function createPlayer(x, y) {
+export function createPlayer(x, y, outfit = null) {
   return {
     x,
     y,
@@ -17,24 +17,46 @@ export function createPlayer(x, y) {
     isMoving: false,
     isCrouching: false,
     stride: 0,
+    invulnTimer: 0,
+    boostTimer: 0,
+    outfit: outfit || {
+      jacket: '#0f3d3e',
+      sleeve: '#134e4a',
+      trim: '#34d399',
+      pack: '#0f172a',
+      hair: '#1c1917',
+    },
   };
 }
 
 /**
  * Draws the human stealth operative facing `player.angle` with smooth
- * walking stride, arm swing, crouch posture, and subtle stealth ring.
+ * walking stride, arm swing, equipped outfit colors, shield bubble, and boost glow.
  */
-export function drawPlayer(ctx, player, time) {
+export function drawPlayer(ctx, player, time, hasShield = false) {
   const pulse = 0.5 + 0.5 * Math.sin(time * 4.2);
+  const outfit = player.outfit || {
+    jacket: '#0f3d3e',
+    sleeve: '#134e4a',
+    trim: '#34d399',
+    pack: '#0f172a',
+    hair: '#1c1917',
+  };
   const auraRadius = player.isCrouching ? player.radius + 7 : player.radius + 11 + pulse * 2.5;
-  const accentColor = player.isCrouching ? '#2dd4bf' : '#34d399';
+  const accentColor = player.boostTimer > 0 ? '#f59e0b' : player.isCrouching ? '#2dd4bf' : outfit.trim;
   const step = player.isMoving ? Math.sin(player.stride) : 0;
   const legSwing = step * (player.isCrouching ? 4.2 : 6.2);
   const armSwing = -step * (player.isCrouching ? 2.6 : 4.2);
   const breathe = Math.sin(time * 2.6) * 0.4;
   const scale = player.isCrouching ? 0.92 : 1;
 
-  ctx.save();
+  // Brief blink during post-hit invulnerability
+  if (player.invulnTimer > 0 && Math.floor(time * 12) % 2 === 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+  } else {
+    ctx.save();
+  }
   ctx.translate(player.x, player.y);
 
   // Soft ambient stealth light pool around operative
@@ -73,6 +95,17 @@ export function drawPlayer(ctx, player, time) {
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // Active protection shield energy bubble
+  if (hasShield) {
+    ctx.beginPath();
+    ctx.arc(0, 0, player.radius + 9 + pulse * 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+    ctx.fill();
+    ctx.strokeStyle = `rgba(56, 189, 248, ${0.65 + pulse * 0.25})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
   // Rotate to face movement direction
   ctx.rotate(player.angle);
   ctx.scale(scale, scale);
@@ -101,7 +134,7 @@ export function drawPlayer(ctx, player, time) {
 
   // --- ARMS & HANDS ---
   // Left arm sleeve
-  ctx.fillStyle = '#134e4a';
+  ctx.fillStyle = outfit.sleeve;
   ctx.beginPath();
   ctx.ellipse(3 + armSwing * 0.8, -11.8, 5.8, 3.4, 0.25, 0, Math.PI * 2);
   ctx.fill();
@@ -112,7 +145,7 @@ export function drawPlayer(ctx, player, time) {
   ctx.fill();
 
   // Right arm sleeve
-  ctx.fillStyle = '#134e4a';
+  ctx.fillStyle = outfit.sleeve;
   ctx.beginPath();
   ctx.ellipse(3 - armSwing * 0.8, 11.8, 5.8, 3.4, -0.25, 0, Math.PI * 2);
   ctx.fill();
@@ -123,8 +156,8 @@ export function drawPlayer(ctx, player, time) {
   ctx.fill();
 
   // --- TORSO / JACKET ---
-  ctx.fillStyle = '#0f3d3e';
-  ctx.strokeStyle = '#34d399';
+  ctx.fillStyle = outfit.jacket;
+  ctx.strokeStyle = outfit.trim;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.ellipse(-1, 0, 9.2 + breathe * 0.4, 12.6 + breathe * 0.3, 0, 0, Math.PI * 2);
@@ -139,7 +172,7 @@ export function drawPlayer(ctx, player, time) {
   ctx.stroke();
 
   // Compact tactical backpack / gear pouch on back
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = outfit.pack;
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -178,7 +211,7 @@ export function drawPlayer(ctx, player, time) {
   ctx.fill();
 
   // Short dark swept human hair covering top/back of head
-  ctx.fillStyle = '#1c1917';
+  ctx.fillStyle = outfit.hair;
   ctx.beginPath();
   ctx.arc(1.2, 0, 7.1, Math.PI * 0.42, Math.PI * 1.58);
   ctx.quadraticCurveTo(6.2, -3.5, 6.4, 0);

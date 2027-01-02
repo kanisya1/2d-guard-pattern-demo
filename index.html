@@ -28,6 +28,11 @@
           </div>
 
           <div class="hud-metrics">
+            <span id="hud-coins" class="hud-coin-chip" aria-label="Coins">COINS 200</span>
+            <span id="hud-lives" class="hud-lives-chip is-hidden" aria-label="Lives">♥♥♥</span>
+            <span id="hud-shield" class="hud-shield-chip is-hidden" aria-label="Shield">SHD 1</span>
+            <button id="btn-hud-smoke" class="hud-gadget-btn is-hidden" type="button" title="Drop Smoke Bomb (E)">[E] SMK 1</button>
+            <button id="btn-hud-boost" class="hud-gadget-btn is-hidden" type="button" title="Sprint Boost (Q)">[Q] SPD 0</button>
             <span id="hud-timer" class="hud-timer-chip is-hidden" aria-label="Time remaining">01:15</span>
             <span id="hud-score" class="hud-score-chip is-hidden">PTS 0</span>
             <span id="hud-objectives" class="hud-obj-chip is-hidden">OBJ 0/1</span>
@@ -91,6 +96,16 @@
                   <span class="btn-text">Instructions</span>
                   <span class="btn-arrow" aria-hidden="true">&rarr;</span>
                 </button>
+
+                <div class="menu-sub-row">
+                  <button id="btn-shop" class="btn btn-secondary btn-sub" type="button">
+                    Shop
+                  </button>
+                  <button id="btn-daily" class="btn btn-daily btn-sub" type="button">
+                    Daily Reward
+                    <span id="daily-dot" class="notify-dot" aria-hidden="true"></span>
+                  </button>
+                </div>
               </nav>
             </div>
 
@@ -207,6 +222,58 @@
               <button id="btn-instructions-start" class="btn btn-primary" type="button">
                 Start Mission
               </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: Shop (Outfits, Protection Shield & Gadgets) -->
+        <section id="screen-shop" class="screen-overlay is-hidden" aria-label="Shop">
+          <div class="dialog-panel dialog-panel-wide">
+            <div class="dialog-header">
+              <div>
+                <p class="dialog-eyebrow">RANGER OUTFITTER // GEAR &amp; PROTECTION</p>
+                <h2 class="dialog-title">Shop</h2>
+              </div>
+              <div class="shop-header-right">
+                <span id="shop-coins-label" class="hud-coin-chip">COINS 200</span>
+                <button id="btn-shop-back" class="btn btn-ghost btn-sm" type="button">
+                  &larr; Menu
+                </button>
+              </div>
+            </div>
+
+            <p id="shop-feedback" class="shop-feedback">Buy outfits to change your hero’s dress, plus shields and stealth gadgets.</p>
+
+            <h3 class="shop-section-title">Outfits (Dresses)</h3>
+            <div id="shop-outfits-grid" class="shop-grid"></div>
+
+            <h3 class="shop-section-title">Protection &amp; Gadgets</h3>
+            <div id="shop-gadgets-grid" class="shop-grid"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN: Daily Reward -->
+        <section id="screen-daily" class="screen-overlay is-hidden" aria-label="Daily Reward">
+          <div class="dialog-panel dialog-panel-wide">
+            <div class="dialog-header">
+              <div>
+                <p class="dialog-eyebrow">STREAK BONUS // COME BACK DAILY</p>
+                <h2 class="dialog-title">Daily Reward</h2>
+              </div>
+              <button id="btn-daily-back" class="btn btn-ghost btn-sm" type="button">
+                &larr; Menu
+              </button>
+            </div>
+
+            <p id="daily-status-text" class="dialog-lead">
+              Claim your daily coin &amp; gear reward to keep your streak alive!
+            </p>
+
+            <div id="daily-grid" class="daily-grid"></div>
+
+            <div class="dialog-footer dialog-footer-split">
+              <span id="daily-coins-label" class="hud-coin-chip">COINS 200</span>
+              <button id="btn-claim-daily" class="btn btn-primary" type="button">Claim Reward</button>
             </div>
           </div>
         </section>

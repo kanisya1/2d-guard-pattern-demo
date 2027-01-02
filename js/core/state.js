@@ -4,17 +4,25 @@ import { createPlayer } from '../entities/player.js';
 import { createGuard } from '../entities/guard.js';
 import { createSecurityCamera } from '../entities/camera.js';
 import { loadProgression, isLevelUnlocked } from './progression.js';
+import { loadShopData, getEquippedOutfit, saveShopData } from './shop.js';
 
 /**
  * Creates the centralized runtime state object for the game.
  */
 export function createGameState() {
   const progression = loadProgression();
+  const shop = loadShopData();
   return {
     mode: GAME_STATE.MENU,
     returnToMode: GAME_STATE.MENU,
     selectedLevelId: LEVELS[0].id,
     progression,
+    shop,
+    lives: 3,
+    maxLives: 3,
+    shieldActive: false,
+    smokeClouds: [],
+    shopMessage: '',
     elapsedTime: 0,
     timeRemaining: null,
     hasTimer: false,
@@ -107,7 +115,27 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
   state.score = 0;
   state.scoreBreakdown = null;
   state.floatingTexts = [];
-  state.entities.player = createPlayer(level.playerSpawn.x, level.playerSpawn.y);
+  state.smokeClouds = [];
+
+  // Apply 3 base lives + consume 1 Extra Heart if owned
+  state.maxLives = 3;
+  state.lives = 3;
+  if (state.shop.inventory.extraLives > 0) {
+    state.shop.inventory.extraLives -= 1;
+    state.maxLives = 4;
+    state.lives = 4;
+    saveShopData(state.shop);
+  }
+
+  // Activate 1 protection shield if player has one in inventory
+  state.shieldActive = state.shop.inventory.shields > 0;
+
+  state.entities.spawn = { x: level.playerSpawn.x, y: level.playerSpawn.y };
+  state.entities.player = createPlayer(
+    level.playerSpawn.x,
+    level.playerSpawn.y,
+    getEquippedOutfit(state.shop)
+  );
   state.entities.guards = (level.guardPatrols || []).map((def) => createGuard(def));
   state.entities.cameras = (level.securityCameras || []).map((def) => createSecurityCamera(def));
   state.entities.obstacles = level.obstacles.map((obs) => ({ ...obs }));
@@ -139,7 +167,15 @@ export function resetMissionState(state, targetMode = GAME_STATE.PLAYING) {
 }
 
 const VALID_TRANSITIONS = Object.freeze({
-  [GAME_STATE.MENU]: [GAME_STATE.INSTRUCTIONS, GAME_STATE.LEVEL_SELECT, GAME_STATE.PLAYING],
+  [GAME_STATE.MENU]: [
+    GAME_STATE.INSTRUCTIONS,
+    GAME_STATE.LEVEL_SELECT,
+    GAME_STATE.SHOP,
+    GAME_STATE.DAILY,
+    GAME_STATE.PLAYING,
+  ],
+  [GAME_STATE.SHOP]: [GAME_STATE.MENU, GAME_STATE.PLAYING],
+  [GAME_STATE.DAILY]: [GAME_STATE.MENU, GAME_STATE.PLAYING],
   [GAME_STATE.INSTRUCTIONS]: [GAME_STATE.MENU, GAME_STATE.PAUSED, GAME_STATE.PLAYING],
   [GAME_STATE.LEVEL_SELECT]: [GAME_STATE.MENU, GAME_STATE.PLAYING],
   [GAME_STATE.PLAYING]: [

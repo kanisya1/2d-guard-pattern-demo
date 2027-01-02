@@ -35,7 +35,8 @@ export function updatePlayerMovement(state, input, dt) {
   }
 
   player.isCrouching = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
-  const maxSpeed = player.isCrouching ? player.crouchSpeed : player.speed;
+  const boostMultiplier = player.boostTimer > 0 ? 1.48 : 1;
+  const maxSpeed = (player.isCrouching ? player.crouchSpeed : player.speed) * boostMultiplier;
 
   const targetVx = moveX * maxSpeed;
   const targetVy = moveY * maxSpeed;

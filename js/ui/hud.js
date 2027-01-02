@@ -2,6 +2,13 @@ import { GAME_CONFIG, GAME_STATE } from '../core/config.js';
 import { LEVELS } from '../core/levels.js';
 import { getSelectedLevel } from '../core/state.js';
 import { getBestScore, isLevelCompleted, isLevelUnlocked } from '../core/progression.js';
+import {
+  OUTFITS,
+  GADGETS,
+  DAILY_REWARDS,
+  canClaimDailyReward,
+  getNextDailyDay,
+} from '../core/shop.js';
 
 /**
  * Coordinates the Main Menu, Instructions, Level Selection, Pause overlay,
@@ -13,6 +20,11 @@ export function createHudController(actions) {
   const resolutionEl = document.getElementById('hud-resolution');
   const hudSectorEl = document.getElementById('hud-sector');
   const hudGameActionsEl = document.getElementById('hud-game-actions');
+  const hudCoinsEl = document.getElementById('hud-coins');
+  const hudLivesEl = document.getElementById('hud-lives');
+  const hudShieldEl = document.getElementById('hud-shield');
+  const hudSmokeBtn = document.getElementById('btn-hud-smoke');
+  const hudBoostBtn = document.getElementById('btn-hud-boost');
   const hudTimerEl = document.getElementById('hud-timer');
   const hudScoreEl = document.getElementById('hud-score');
   const hudObjectivesEl = document.getElementById('hud-objectives');
@@ -27,6 +39,17 @@ export function createHudController(actions) {
   const menuScreen = document.getElementById('screen-menu');
   const instructionsScreen = document.getElementById('screen-instructions');
   const levelsScreen = document.getElementById('screen-levels');
+  const shopScreen = document.getElementById('screen-shop');
+  const dailyScreen = document.getElementById('screen-daily');
+  const shopOutfitsGridEl = document.getElementById('shop-outfits-grid');
+  const shopGadgetsGridEl = document.getElementById('shop-gadgets-grid');
+  const shopCoinsEl = document.getElementById('shop-coins-label');
+  const shopFeedbackEl = document.getElementById('shop-feedback');
+  const dailyGridEl = document.getElementById('daily-grid');
+  const dailyCoinsEl = document.getElementById('daily-coins-label');
+  const dailyStatusEl = document.getElementById('daily-status-text');
+  const claimDailyBtn = document.getElementById('btn-claim-daily');
+  const dailyDotEl = document.getElementById('daily-dot');
   const pauseScreen = document.getElementById('screen-pause');
   const detectedScreen = document.getElementById('screen-detected');
   const detectedDetailEl = document.getElementById('detected-detail');
@@ -125,6 +148,15 @@ export function createHudController(actions) {
   bindClick('btn-start-mission', actions.onStartMission);
   bindClick('btn-instructions', actions.onOpenInstructions);
   bindClick('btn-level-select', actions.onOpenLevelSelect);
+  bindClick('btn-shop', actions.onOpenShop);
+  bindClick('btn-daily', actions.onOpenDaily);
+
+  // Shop & Daily Reward buttons
+  bindClick('btn-shop-back', actions.onBackToMenu);
+  bindClick('btn-daily-back', actions.onBackToMenu);
+  bindClick('btn-claim-daily', actions.onClaimDaily);
+  bindClick('btn-hud-smoke', actions.onUseSmoke);
+  bindClick('btn-hud-boost', actions.onUseBoost);
 
   // Instructions buttons
   bindClick('btn-instructions-back', actions.onInstructionsBack);
@@ -412,9 +444,130 @@ export function createHudController(actions) {
       instructionsStartBtn.textContent = fromPause ? 'Return to Mission' : 'Start Mission';
     }
 
+    // Shop, Daily Reward, Lives, Coins & Gadgets HUD sync
+    const shop = state.shop;
+    if (shop) {
+      if (hudCoinsEl) hudCoinsEl.textContent = `COINS ${shop.coins}`;
+      if (shopCoinsEl) shopCoinsEl.textContent = `COINS ${shop.coins}`;
+      if (dailyCoinsEl) dailyCoinsEl.textContent = `COINS ${shop.coins}`;
+      if (shopFeedbackEl && state.shopMessage) shopFeedbackEl.textContent = state.shopMessage;
+
+      if (hudLivesEl) {
+        const full = '♥'.repeat(Math.max(0, state.lives || 0));
+        const empty = '♡'.repeat(Math.max(0, (state.maxLives || 3) - (state.lives || 0)));
+        hudLivesEl.textContent = full + empty;
+      }
+      if (hudShieldEl) {
+        hudShieldEl.textContent = `SHD ${shop.inventory.shields || 0}`;
+        hudShieldEl.classList.toggle('is-hidden', !inMission || (shop.inventory.shields || 0) <= 0);
+      }
+      if (hudSmokeBtn) {
+        const count = shop.inventory.smokeBombs || 0;
+        hudSmokeBtn.textContent = `[E] SMK ${count}`;
+        hudSmokeBtn.disabled = count <= 0 || state.mode !== GAME_STATE.PLAYING;
+      }
+      if (hudBoostBtn) {
+        const count = shop.inventory.speedBoosts || 0;
+        hudBoostBtn.textContent = `[Q] SPD ${count}`;
+        hudBoostBtn.disabled = count <= 0 || state.mode !== GAME_STATE.PLAYING;
+      }
+
+      const claimable = canClaimDailyReward(shop);
+      if (dailyDotEl) dailyDotEl.style.display = claimable ? '' : 'none';
+      if (claimDailyBtn) {
+        claimDailyBtn.disabled = !claimable;
+        claimDailyBtn.textContent = claimable ? 'Claim Reward' : 'Claimed Today';
+      }
+      if (dailyStatusEl) {
+        dailyStatusEl.textContent = claimable
+          ? `Day ${getNextDailyDay(shop)} reward is ready to claim!`
+          : `You claimed today’s reward (Streak: Day ${shop.dailyStreak}). Come back tomorrow!`;
+      }
+
+      if (shopOutfitsGridEl && state.mode === GAME_STATE.SHOP) {
+        shopOutfitsGridEl.innerHTML = '';
+        for (const o of OUTFITS) {
+          const owned = shop.ownedOutfits.includes(o.id);
+          const equipped = shop.equippedOutfit === o.id;
+          const card = document.createElement('div');
+          card.className = `shop-card${equipped ? ' is-equipped' : ''}`;
+          card.innerHTML = `
+            <div class="shop-card-top">
+              <div>
+                <h4 class="shop-name">${o.name}</h4>
+                <p class="shop-desc">${o.desc}</p>
+              </div>
+              <span class="shop-swatch" style="background:${o.jacket};border-color:${o.trim}"></span>
+            </div>
+            <div class="shop-card-foot">
+              <span class="shop-price">${owned ? 'OWNED' : `${o.price} COINS`}</span>
+              <button class="btn btn-sm ${equipped ? 'btn-ghost' : 'btn-primary'}" type="button" ${equipped ? 'disabled' : ''}>
+                ${equipped ? 'Equipped' : owned ? 'Equip' : 'Buy'}
+              </button>
+            </div>
+          `;
+          const btn = card.querySelector('button');
+          if (btn && !equipped) {
+            btn.addEventListener('click', () => {
+              if (typeof actions.onUiClick === 'function') actions.onUiClick();
+              actions.onBuyOutfit(o.id);
+            });
+          }
+          shopOutfitsGridEl.appendChild(card);
+        }
+      }
+
+      if (shopGadgetsGridEl && state.mode === GAME_STATE.SHOP) {
+        shopGadgetsGridEl.innerHTML = '';
+        for (const g of GADGETS) {
+          const ownedCount = shop.inventory[g.id] || 0;
+          const card = document.createElement('div');
+          card.className = 'shop-card';
+          card.innerHTML = `
+            <div class="shop-card-top">
+              <div>
+                <h4 class="shop-name">${g.name} <span style="color:${g.accent};font-size:0.7rem">[${g.key}]</span></h4>
+                <p class="shop-desc">${g.desc}</p>
+              </div>
+              <span class="hud-shield-chip" style="border-color:${g.accent};color:${g.accent}">x${ownedCount}</span>
+            </div>
+            <div class="shop-card-foot">
+              <span class="shop-price">${g.price} COINS</span>
+              <button class="btn btn-sm btn-primary" type="button">Buy</button>
+            </div>
+          `;
+          const btn = card.querySelector('button');
+          if (btn) {
+            btn.addEventListener('click', () => {
+              if (typeof actions.onUiClick === 'function') actions.onUiClick();
+              actions.onBuyGadget(g.id);
+            });
+          }
+          shopGadgetsGridEl.appendChild(card);
+        }
+      }
+
+      if (dailyGridEl && state.mode === GAME_STATE.DAILY) {
+        const nextDay = getNextDailyDay(shop);
+        dailyGridEl.innerHTML = DAILY_REWARDS.map((r) => {
+          const claimed = r.day <= shop.dailyStreak && !(claimable && r.day === nextDay);
+          const isToday = claimable && r.day === nextDay;
+          return `
+            <div class="daily-tile${claimed ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}">
+              <span class="daily-day">DAY ${r.day}</span>
+              <span class="daily-coins">+${r.coins}</span>
+              <span class="daily-bonus">${r.bonusLabel || (claimed ? 'CLAIMED' : 'COINS')}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     show(menuScreen, state.mode === GAME_STATE.MENU);
     show(instructionsScreen, state.mode === GAME_STATE.INSTRUCTIONS);
     show(levelsScreen, state.mode === GAME_STATE.LEVEL_SELECT);
+    show(shopScreen, state.mode === GAME_STATE.SHOP);
+    show(dailyScreen, state.mode === GAME_STATE.DAILY);
     show(pauseScreen, state.mode === GAME_STATE.PAUSED);
     show(detectedScreen, state.mode === GAME_STATE.CAUGHT);
     show(timeoutScreen, state.mode === GAME_STATE.TIMEOUT);
@@ -422,6 +575,9 @@ export function createHudController(actions) {
     show(victoryScreen, state.mode === GAME_STATE.VICTORY);
 
     show(hudSectorEl, inMission);
+    show(hudLivesEl, inMission);
+    show(hudSmokeBtn, inMission);
+    show(hudBoostBtn, inMission);
     show(hudScoreEl, inMission);
     show(hudObjectivesEl, inMission);
     show(hudGameActionsEl, state.mode === GAME_STATE.PLAYING || state.mode === GAME_STATE.PAUSED);

@@ -7,6 +7,13 @@ import {
   setGameMode,
 } from './core/state.js';
 import { resetProgression } from './core/progression.js';
+import {
+  buyGadget,
+  buyOrEquipOutfit,
+  claimDailyReward,
+  getEquippedOutfit,
+  saveShopData,
+} from './core/shop.js';
 import { createInputManager } from './core/input.js';
 import { createGameLoop } from './core/loop.js';
 import { createRenderer } from './engine/renderer.js';
@@ -101,6 +108,8 @@ function bootstrap() {
       hud.sync(state);
     } else if (
       state.mode === GAME_STATE.LEVEL_SELECT ||
+      state.mode === GAME_STATE.SHOP ||
+      state.mode === GAME_STATE.DAILY ||
       state.mode === GAME_STATE.PAUSED ||
       state.mode === GAME_STATE.CAUGHT ||
       state.mode === GAME_STATE.TIMEOUT ||
@@ -136,6 +145,48 @@ function bootstrap() {
     hud.sync(state);
   }
 
+  function useSmokeBomb() {
+    if (state.mode !== GAME_STATE.PLAYING || !state.entities.player) return;
+    if ((state.shop.inventory.smokeBombs || 0) <= 0) return;
+
+    state.shop.inventory.smokeBombs -= 1;
+    saveShopData(state.shop);
+    const p = state.entities.player;
+    state.smokeClouds.push({ x: p.x, y: p.y, radius: 74, life: 4.5 });
+    state.floatingTexts.push({
+      x: p.x,
+      y: p.y - 20,
+      text: 'SMOKE DEPLOYED!',
+      color: '#d9f99d',
+      life: 1.4,
+      maxLife: 1.4,
+    });
+    state.statusToast = { text: 'HIDDEN IN SMOKE (4.5s)', tone: 'success', timer: 2.2 };
+    audio.playDoorUnlock();
+    hud.sync(state);
+  }
+
+  function useSpeedBoost() {
+    if (state.mode !== GAME_STATE.PLAYING || !state.entities.player) return;
+    if ((state.shop.inventory.speedBoosts || 0) <= 0) return;
+
+    state.shop.inventory.speedBoosts -= 1;
+    saveShopData(state.shop);
+    const p = state.entities.player;
+    p.boostTimer = 3.5;
+    state.floatingTexts.push({
+      x: p.x,
+      y: p.y - 20,
+      text: 'SPRINT BOOST!',
+      color: '#fbbf24',
+      life: 1.4,
+      maxLife: 1.4,
+    });
+    state.statusToast = { text: 'SPRINT BOOST ACTIVE (3.5s)', tone: 'warning', timer: 2.2 };
+    audio.playObjective();
+    hud.sync(state);
+  }
+
   const hud = createHudController({
     onStartMission: startMission,
     onRestartMission: restartMission,
@@ -143,8 +194,44 @@ function bootstrap() {
     onPlayAgain: playAgain,
     onTogglePause: togglePause,
     onBackToMenu: goToMenu,
+    onUseSmoke: useSmokeBomb,
+    onUseBoost: useSpeedBoost,
     onUiClick: () => audio.playUiClick(),
     onToggleSound: () => audio.toggle(),
+    onOpenShop() {
+      state.returnToMode = GAME_STATE.MENU;
+      state.shopMessage = 'Buy outfits to change your hero’s dress, plus shields and stealth gadgets.';
+      setGameMode(state, GAME_STATE.SHOP);
+      hud.sync(state);
+    },
+    onOpenDaily() {
+      state.returnToMode = GAME_STATE.MENU;
+      setGameMode(state, GAME_STATE.DAILY);
+      hud.sync(state);
+    },
+    onBuyOutfit(outfitId) {
+      const res = buyOrEquipOutfit(state.shop, outfitId);
+      state.shopMessage = res.message;
+      if (state.entities.player) {
+        state.entities.player.outfit = getEquippedOutfit(state.shop);
+      }
+      if (res.ok) audio.playObjective();
+      hud.sync(state);
+    },
+    onBuyGadget(gadgetId) {
+      const res = buyGadget(state.shop, gadgetId);
+      state.shopMessage = res.message;
+      if (res.ok) audio.playObjective();
+      hud.sync(state);
+    },
+    onClaimDaily() {
+      const reward = claimDailyReward(state.shop);
+      if (reward) {
+        audio.playComplete();
+        state.shopMessage = `Claimed Day ${reward.day}: +${reward.coins} Coins ${reward.bonusLabel}`;
+      }
+      hud.sync(state);
+    },
     onOpenInstructions() {
       state.returnToMode = state.mode === GAME_STATE.PAUSED ? GAME_STATE.PAUSED : GAME_STATE.MENU;
       setGameMode(state, GAME_STATE.INSTRUCTIONS);
@@ -191,6 +278,8 @@ function bootstrap() {
       onTogglePause: togglePause,
       onReset: handleResetKey,
       onEscape: handleEscapeKey,
+      onSmoke: useSmokeBomb,
+      onBoost: useSpeedBoost,
       onPointerMove(x, y, inside) {
         state.pointer.x = x;
         state.pointer.y = y;
@@ -266,6 +355,15 @@ function bootstrap() {
         }
       }
 
+      // Update active smoke clouds & sprint boost timer
+      for (let i = state.smokeClouds.length - 1; i >= 0; i -= 1) {
+        state.smokeClouds[i].life -= dt;
+        if (state.smokeClouds[i].life <= 0) state.smokeClouds.splice(i, 1);
+      }
+      if (state.entities.player && state.entities.player.boostTimer > 0) {
+        state.entities.player.boostTimer = Math.max(0, state.entities.player.boostTimer - dt);
+      }
+
       updateShiftingGeometry(state, dt);
       updatePlayerMovement(state, input, dt);
       if (state.entities.player) {
@@ -278,6 +376,8 @@ function bootstrap() {
       updateFloatingTexts(state, dt);
 
       const prevLevel = state.detectionLevel;
+      const prevLives = state.lives;
+      const prevShield = state.shieldActive;
       const prevNearby = state.guardNearby;
       const prevObjectives = state.objectivesCollected;
       const prevExitOpen = state.exitUnlocked;
@@ -294,8 +394,11 @@ function bootstrap() {
       }
 
       const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
+      const lifeOrShieldChanged = state.lives !== prevLives || state.shieldActive !== prevShield;
       if (spotted) {
         audio.playCaught();
+      } else if (lifeOrShieldChanged) {
+        audio.playAlertPing(0.95);
       } else if (state.detectionLevel > 0.15 && state.detectionLevel > prevLevel) {
         audio.playAlertPing(state.detectionLevel);
       }
@@ -309,6 +412,7 @@ function bootstrap() {
         toastChanged ||
         objChanged ||
         spotted ||
+        lifeOrShieldChanged ||
         tutorialChanged ||
         state.guardNearby !== prevNearby ||
         Math.abs(state.detectionLevel - prevLevel) > 0.005

@@ -1,5 +1,6 @@
 import { GAME_STATE } from '../core/config.js';
 import { recordLevelCompletion } from '../core/progression.js';
+import { addCoins } from '../core/shop.js';
 
 const OBJECTIVE_POINTS = 100;
 const EXTRACTION_BONUS = 250;
@@ -23,11 +24,12 @@ export function updateObjectivesAndExit(state) {
     if (dist <= player.radius + (obj.radius || 12) + 4) {
       obj.collected = true;
       state.score += OBJECTIVE_POINTS;
+      addCoins(state.shop, 50);
       state.floatingTexts.push({
         x: obj.x,
         y: obj.y - 16,
-        text: `+${OBJECTIVE_POINTS} PTS`,
-        color: '#7dd3fc',
+        text: `+${OBJECTIVE_POINTS} PTS  +50 COINS`,
+        color: '#fde047',
         life: 1.4,
         maxLife: 1.4,
       });
@@ -83,6 +85,7 @@ export function updateObjectivesAndExit(state) {
 
       state.score = levelTotal;
       recordLevelCompletion(state.progression, state.selectedLevelId, levelTotal);
+      addCoins(state.shop, 100);
       state.totalScore = state.progression.totalScore;
       state.scoreBreakdown = {
         objectiveScore,
