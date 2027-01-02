@@ -75,7 +75,7 @@ export function createGuard(def) {
     turnSpeed: def.turnSpeed ?? 3.1,
     waypoints: def.waypoints.map((wp) => ({ ...wp })),
     currentIndex: def.waypoints.length > 1 ? 1 : 0,
-    direction: 1, // 1 = forward (WALK), -1 = backward (RETURN)
+    direction: 1,
     loop: Boolean(def.loop),
     state: def.waypoints.length > 1 ? 'WALK' : 'WAIT',
     defaultWait: def.defaultWait ?? 1.2,
@@ -91,8 +91,7 @@ export function createGuard(def) {
 }
 
 /**
- * Draws the guard's patrol route, waypoints, and active direction chevron
- * so players can read where the guard is going and spot safe crossing windows.
+ * Draws the guard's patrol route, waypoints, and active direction chevron.
  */
 export function drawGuardPatrolRoute(ctx, guard) {
   if (guard.waypoints.length < 2) return;
@@ -112,7 +111,6 @@ export function drawGuardPatrolRoute(ctx, guard) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Highlight active leg from guard to next waypoint
   const target = guard.waypoints[guard.currentIndex];
   const dx = target.x - guard.x;
   const dy = target.y - guard.y;
@@ -130,7 +128,6 @@ export function drawGuardPatrolRoute(ctx, guard) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Small directional chevron halfway toward target waypoint
     const mx = guard.x + dx * 0.5;
     const my = guard.y + dy * 0.5;
     const legAngle = Math.atan2(dy, dx);
@@ -150,7 +147,6 @@ export function drawGuardPatrolRoute(ctx, guard) {
     ctx.restore();
   }
 
-  // Waypoint nodes
   for (let i = 0; i < guard.waypoints.length; i += 1) {
     const wp = guard.waypoints[i];
     const isTarget = i === guard.currentIndex;
@@ -186,7 +182,6 @@ export function drawGuardVision(ctx, guard, obstacles) {
 
   ctx.closePath();
 
-  // Dynamic fill shifts smoothly from amber -> crimson as alert rises
   const r = Math.round(245 - alert * 1);
   const g = Math.round(158 * (1 - alert) + 63 * alert);
   const b = Math.round(11 * (1 - alert) + 94 * alert);
@@ -212,7 +207,7 @@ export function drawGuardVision(ctx, guard, obstacles) {
   ctx.lineWidth = alert > 0.05 ? 1.8 : 1.25;
   ctx.stroke();
 
-  // Subtle center sightline ray so direction is immediately readable
+  // Center sightline ray from guard's flashlight
   const centerHit = castVisionRay(guard.x, guard.y, guard.angle, guard.visionRange, obstacles);
   ctx.beginPath();
   ctx.setLineDash([4, 6]);
@@ -248,12 +243,15 @@ export function drawDetectionBeam(ctx, guard, player) {
 }
 
 /**
- * Draws the animated security guard character with clear facing direction,
- * patrol wait indicator, and suspicion/detection badge (?, !).
+ * Draws the security guard as a realistic top-down human officer with
+ * animated boots, swinging arms, handheld flashlight, navy uniform,
+ * epaulets, skin/ears, and peaked security cap.
  */
 export function drawGuard(ctx, guard, time) {
   const isMoving = guard.state === 'WALK' || guard.state === 'RETURN';
-  const bob = isMoving ? Math.sin(guard.stride) * 1.6 : 0;
+  const step = isMoving ? Math.sin(guard.stride) : 0;
+  const legSwing = step * 5.6;
+  const armSwing = -step * 3.4;
   const isAlert = guard.alertLevel > 0.05;
   const isSpotted = guard.alertLevel >= 1;
   const accent = isAlert ? '#f43f5e' : guard.state === 'WAIT' ? '#fb7185' : '#f59e0b';
@@ -262,13 +260,13 @@ export function drawGuard(ctx, guard, time) {
   ctx.save();
   ctx.translate(guard.x, guard.y);
 
-  // Ground shadow
+  // Ground contact shadow
   ctx.beginPath();
-  ctx.arc(0, 3, guard.radius + 2, 0, Math.PI * 2);
+  ctx.ellipse(0, 4, 15, 16, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
   ctx.fill();
 
-  // Outer alert fill ring when spotting player
+  // Outer alert ring or wait progress arc
   if (isAlert) {
     ctx.beginPath();
     ctx.arc(0, 0, guard.radius + 8 + pulse * 4, 0, Math.PI * 2);
@@ -276,7 +274,6 @@ export function drawGuard(ctx, guard, time) {
     ctx.lineWidth = 2.25;
     ctx.stroke();
   } else if (guard.state === 'WAIT' && guard.waitDuration > 0) {
-    // Wait progress arc around guard when paused at a waypoint
     const progress = 1 - Math.max(0, guard.waitTimer / guard.waitDuration);
     ctx.beginPath();
     ctx.arc(0, 0, guard.radius + 7, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
@@ -291,55 +288,112 @@ export function drawGuard(ctx, guard, time) {
     ctx.stroke();
   }
 
-  // Rotate to visible facing direction
+  // Rotate to face patrol/look direction
   ctx.rotate(guard.angle);
 
-  // Forward direction chevron
+  // --- LEGS & BLACK DUTY BOOTS ---
+  ctx.fillStyle = '#0f172a';
   ctx.beginPath();
-  ctx.moveTo(guard.radius + 10, 0);
-  ctx.lineTo(guard.radius + 3, -5);
-  ctx.lineTo(guard.radius + 3, 5);
-  ctx.closePath();
-  ctx.fillStyle = accent;
-  ctx.globalAlpha = 0.92;
+  ctx.roundRect(legSwing - 5, -9.5, 10, 5.5, 2.5);
   ctx.fill();
-  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.roundRect(-legSwing - 5, 4, 10, 5.5, 2.5);
+  ctx.fill();
 
-  // Armored broad shoulders
-  ctx.fillStyle = isAlert ? '#3a121b' : '#241a1d';
+  // --- ARMS, HANDS & HANDHELD FLASHLIGHT ---
+  // Left arm swinging naturally
+  ctx.fillStyle = '#1e3a5f';
+  ctx.beginPath();
+  ctx.ellipse(2 + armSwing, -13, 6, 3.6, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a47e';
+  ctx.beginPath();
+  ctx.arc(7.5 + armSwing, -12, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Right arm holding flashlight forward
+  ctx.fillStyle = '#1e3a5f';
+  ctx.beginPath();
+  ctx.ellipse(5, 12.2, 6.8, 3.7, -0.18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a47e';
+  ctx.beginPath();
+  ctx.arc(11, 10.6, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Handheld flashlight body + glowing lens
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.roundRect(10.5, 8.6, 7.2, 3.8, 1.2);
+  ctx.fill();
+  ctx.fillStyle = isAlert ? '#fda4af' : '#fef3c7';
+  ctx.beginPath();
+  ctx.arc(18, 10.5, 1.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- UNIFORMED TORSO / SECURITY JACKET ---
+  ctx.fillStyle = isAlert ? '#4c1d2c' : '#1e3a5f';
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(-1, bob * 0.45, guard.radius - 2, guard.radius + 2, 0, 0, Math.PI * 2);
+  ctx.ellipse(-1, 0, 9.8, 13.8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Shoulder pads
-  ctx.fillStyle = isAlert ? '#5c1826' : '#3b2528';
-  ctx.fillRect(-5, -guard.radius - 1, 8, 5);
-  ctx.fillRect(-5, guard.radius - 4, 8, 5);
+  // Officer shoulder epaulets & gold trim
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-3.5, -13.2, 6, 4.2);
+  ctx.fillRect(-3.5, 9, 6, 4.2);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(-1.2, -13, 1.6, 3.8);
+  ctx.fillRect(-1.2, 9.2, 1.6, 3.8);
 
-  // Helmet / head
-  ctx.fillStyle = '#1f2937';
+  // Subtle shirt collar peek
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.arc(4.2, 0, 4.4, -0.9, 0.9);
+  ctx.fill();
+
+  // --- HUMAN HEAD (skin, ears, peaked security cap) ---
+  // Ears
+  ctx.fillStyle = '#cf9a74';
+  ctx.beginPath();
+  ctx.arc(1.2, -7.2, 1.9, 0, Math.PI * 2);
+  ctx.arc(1.2, 7.2, 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Face / skin base
+  ctx.fillStyle = '#e4b38d';
+  ctx.beginPath();
+  ctx.arc(2.4, 0, 7.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Nose peeking forward under cap brim
+  ctx.fillStyle = '#d39f77';
+  ctx.beginPath();
+  ctx.ellipse(9.4, 0, 1.6, 1.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Dark peaked cap visor brim facing forward
+  ctx.fillStyle = '#0b1120';
+  ctx.beginPath();
+  ctx.ellipse(6.8, 0, 4.5, 6.6, 0, -Math.PI * 0.55, Math.PI * 0.55);
+  ctx.fill();
+
+  // Navy peaked officer cap crown
+  ctx.fillStyle = isAlert ? '#3b1522' : '#172554';
   ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(2, 0, 8, 0, Math.PI * 2);
+  ctx.arc(1.4, 0, 7.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Glowing visor
-  ctx.fillStyle = accent;
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = isAlert ? 14 : 10;
+  // Gold security cap badge on front
+  ctx.fillStyle = '#fbbf24';
   ctx.beginPath();
-  ctx.roundRect(5.5, -5.5, 4.8, 11, 2);
+  ctx.arc(6.6, 0, 1.7, 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
-
-  // Bright visor specular
-  ctx.fillStyle = '#fff7ed';
-  ctx.fillRect(6.8, -3.5, 1.6, 3);
 
   ctx.restore();
 
@@ -347,7 +401,7 @@ export function drawGuard(ctx, guard, time) {
   ctx.save();
   ctx.textAlign = 'center';
   if (isAlert) {
-    const badgeY = guard.y - guard.radius - 18;
+    const badgeY = guard.y - guard.radius - 19;
     const badgeColor = isSpotted ? '#f43f5e' : '#f59e0b';
     ctx.beginPath();
     ctx.arc(guard.x, badgeY, 10, 0, Math.PI * 2);
@@ -361,8 +415,8 @@ export function drawGuard(ctx, guard, time) {
     ctx.textBaseline = 'alphabetic';
   } else {
     ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
-    ctx.fillText(guard.id, guard.x, guard.y - guard.radius - 10);
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+    ctx.fillText(guard.id, guard.x, guard.y - guard.radius - 11);
   }
   ctx.restore();
 }

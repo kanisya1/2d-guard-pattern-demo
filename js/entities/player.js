@@ -1,5 +1,6 @@
 /**
- * Player operative entity factory and top-down tactical renderer.
+ * Player stealth agent entity rendered as a top-down realistic human character
+ * with animated legs, swinging arms, natural skin/hair, and fitted stealth jacket.
  */
 
 export function createPlayer(x, y) {
@@ -20,20 +21,23 @@ export function createPlayer(x, y) {
 }
 
 /**
- * Draws the player operative with clear silhouette, directional visor,
- * subtle stride animation, and crouch feedback ring.
+ * Draws the human stealth operative facing `player.angle` with smooth
+ * walking stride, arm swing, crouch posture, and subtle stealth ring.
  */
 export function drawPlayer(ctx, player, time) {
   const pulse = 0.5 + 0.5 * Math.sin(time * 4.2);
-  const auraRadius = player.isCrouching ? player.radius + 7 : player.radius + 11 + pulse * 3;
-  const bodyColor = player.isCrouching ? '#0f2933' : '#102a38';
+  const auraRadius = player.isCrouching ? player.radius + 7 : player.radius + 11 + pulse * 2.5;
   const accentColor = player.isCrouching ? '#2dd4bf' : '#34d399';
-  const bob = player.isMoving ? Math.sin(player.stride) * 1.4 : 0;
+  const step = player.isMoving ? Math.sin(player.stride) : 0;
+  const legSwing = step * (player.isCrouching ? 4.2 : 6.2);
+  const armSwing = -step * (player.isCrouching ? 2.6 : 4.2);
+  const breathe = Math.sin(time * 2.6) * 0.4;
+  const scale = player.isCrouching ? 0.92 : 1;
 
   ctx.save();
   ctx.translate(player.x, player.y);
 
-  // Soft ambient stealth light pool around player
+  // Soft ambient stealth light pool around operative
   const lightGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, 62);
   lightGrad.addColorStop(0, player.isCrouching ? 'rgba(45, 212, 191, 0.14)' : 'rgba(52, 211, 153, 0.16)');
   lightGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
@@ -42,7 +46,7 @@ export function drawPlayer(ctx, player, time) {
   ctx.arc(0, 0, 62, 0, Math.PI * 2);
   ctx.fill();
 
-  // Subtle footstep ripple when walking fast
+  // Subtle footstep ripple when walking briskly
   if (player.isMoving && !player.isCrouching) {
     const ripplePhase = (time * 3.2) % 1;
     ctx.beginPath();
@@ -52,78 +56,142 @@ export function drawPlayer(ctx, player, time) {
     ctx.stroke();
   }
 
-  // Ground shadow
+  // Ground contact shadow
   ctx.beginPath();
-  ctx.arc(0, 3, player.radius + 2, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.ellipse(0, 4, 14, 15, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
   ctx.fill();
 
-  // Subtle tactical aura / noise ring (tighter when crouching)
+  // Subtle tactical ring under feet for high readability on dark floor
   ctx.beginPath();
   ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);
   ctx.strokeStyle = player.isCrouching
-    ? 'rgba(45, 212, 191, 0.35)'
-    : `rgba(52, 211, 153, ${0.22 + pulse * 0.14})`;
-  ctx.lineWidth = player.isCrouching ? 1.5 : 1;
-  if (player.isCrouching) {
-    ctx.setLineDash([4, 4]);
-  }
+    ? 'rgba(45, 212, 191, 0.45)'
+    : `rgba(52, 211, 153, ${0.24 + pulse * 0.12})`;
+  ctx.lineWidth = player.isCrouching ? 1.5 : 1.1;
+  if (player.isCrouching) ctx.setLineDash([4, 4]);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Rotate to facing angle
+  // Rotate to face movement direction
   ctx.rotate(player.angle);
+  ctx.scale(scale, scale);
 
-  // Subtle forward directional chevron
+  // Subtle directional arrow tip ahead of character
   ctx.beginPath();
   ctx.moveTo(player.radius + 9, 0);
-  ctx.lineTo(player.radius + 3, -4.5);
-  ctx.lineTo(player.radius + 3, 4.5);
+  ctx.lineTo(player.radius + 4, -3.8);
+  ctx.lineTo(player.radius + 4, 3.8);
   ctx.closePath();
   ctx.fillStyle = accentColor;
-  ctx.globalAlpha = 0.85;
+  ctx.globalAlpha = 0.72;
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Shoulders / armored torso
-  ctx.fillStyle = bodyColor;
-  ctx.strokeStyle = accentColor;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(-1, bob * 0.4, player.radius - 2, player.radius + 1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Utility backpack detail
-  ctx.fillStyle = '#091522';
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-  ctx.roundRect(-13, -7, 7, 14, 2.5);
-  ctx.fill();
-  ctx.stroke();
-
-  // Tactical helmet / head
+  // --- LEGS & BOOTS (alternating human stride) ---
   ctx.fillStyle = '#1e293b';
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
+  // Left boot
   ctx.beginPath();
-  ctx.arc(2, 0, 7.8, 0, Math.PI * 2);
+  ctx.roundRect(legSwing - 5, -9, 9.5, 5.2, 2.5);
+  ctx.fill();
+  // Right boot
+  ctx.beginPath();
+  ctx.roundRect(-legSwing - 5, 3.8, 9.5, 5.2, 2.5);
+  ctx.fill();
+
+  // --- ARMS & HANDS ---
+  // Left arm sleeve
+  ctx.fillStyle = '#134e4a';
+  ctx.beginPath();
+  ctx.ellipse(3 + armSwing * 0.8, -11.8, 5.8, 3.4, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  // Left hand (natural warm skin tone + dark cuff)
+  ctx.fillStyle = '#eab68a';
+  ctx.beginPath();
+  ctx.arc(8 + armSwing * 0.8, -10.8, 2.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Right arm sleeve
+  ctx.fillStyle = '#134e4a';
+  ctx.beginPath();
+  ctx.ellipse(3 - armSwing * 0.8, 11.8, 5.8, 3.4, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  // Right hand
+  ctx.fillStyle = '#eab68a';
+  ctx.beginPath();
+  ctx.arc(8 - armSwing * 0.8, 10.8, 2.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // --- TORSO / JACKET ---
+  ctx.fillStyle = '#0f3d3e';
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 9.2 + breathe * 0.4, 12.6 + breathe * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Glowing visor strip facing forward
-  ctx.fillStyle = accentColor;
-  ctx.shadowColor = accentColor;
-  ctx.shadowBlur = 10;
+  // Jacket collar / shoulders seam highlight
+  ctx.strokeStyle = 'rgba(209, 250, 229, 0.28)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.roundRect(5.5, -5.2, 4.5, 10.4, 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.arc(2.2, 0, 7.2, -1.2, 1.2);
+  ctx.stroke();
 
-  // Subtle highlight on visor
-  ctx.fillStyle = '#ecfeff';
-  ctx.fillRect(6.5, -3.5, 1.5, 3);
+  // Compact tactical backpack / gear pouch on back
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-11.5, -5.8, 6.2, 11.6, 2.2);
+  ctx.fill();
+  ctx.stroke();
+
+  // --- HUMAN HEAD (skin, ears, nose, hair) ---
+  // Ears
+  ctx.fillStyle = '#dfb086';
+  ctx.beginPath();
+  ctx.arc(1.5, -6.9, 1.8, 0, Math.PI * 2);
+  ctx.arc(1.5, 6.9, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Face / skin base
+  ctx.fillStyle = '#f1c29b';
+  ctx.strokeStyle = '#c58f65';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.arc(2.6, 0, 6.9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Subtle nose bridge peeking forward for clear human direction
+  ctx.fillStyle = '#e2ae84';
+  ctx.beginPath();
+  ctx.ellipse(9.1, 0, 1.7, 1.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes looking straight ahead
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(7.1, -2.3, 0.9, 0, Math.PI * 2);
+  ctx.arc(7.1, 2.3, 0.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Short dark swept human hair covering top/back of head
+  ctx.fillStyle = '#1c1917';
+  ctx.beginPath();
+  ctx.arc(1.2, 0, 7.1, Math.PI * 0.42, Math.PI * 1.58);
+  ctx.quadraticCurveTo(6.2, -3.5, 6.4, 0);
+  ctx.quadraticCurveTo(6.2, 3.5, 1.2 + Math.cos(Math.PI * 0.42) * 7.1, Math.sin(Math.PI * 0.42) * 7.1);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft hair sheen highlight
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0.4, -1.2, 4.4, Math.PI * 0.78, Math.PI * 1.35);
+  ctx.stroke();
 
   ctx.restore();
 }
