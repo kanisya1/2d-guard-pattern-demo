@@ -969,6 +969,17 @@ kbd {
   color: var(--accent-cyan);
 }
 
+.info-copy {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.info-copy strong {
+  color: var(--text-primary);
+}
+
 .key-list,
 .legend-list {
   list-style: none;

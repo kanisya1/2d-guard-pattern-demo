@@ -48,6 +48,8 @@ export function createHudController(actions) {
   const levelsSummaryEl = document.getElementById('levels-selected-summary');
   const pauseSectorEl = document.getElementById('pause-sector-label');
   const levelGridEl = document.getElementById('level-grid');
+  const instructionsBackBtn = document.getElementById('btn-instructions-back');
+  const instructionsStartBtn = document.getElementById('btn-instructions-start');
 
   if (resolutionEl) {
     resolutionEl.textContent = `${GAME_CONFIG.logicalWidth} × ${GAME_CONFIG.logicalHeight}`;
@@ -118,8 +120,8 @@ export function createHudController(actions) {
   bindClick('btn-level-select', actions.onOpenLevelSelect);
 
   // Instructions buttons
-  bindClick('btn-instructions-back', actions.onBackToMenu);
-  bindClick('btn-instructions-start', actions.onStartMission);
+  bindClick('btn-instructions-back', actions.onInstructionsBack);
+  bindClick('btn-instructions-start', actions.onInstructionsPrimary);
 
   // Level Selection buttons
   bindClick('btn-levels-back', actions.onBackToMenu);
@@ -130,6 +132,7 @@ export function createHudController(actions) {
   bindClick('btn-hud-pause', actions.onTogglePause);
   bindClick('btn-hud-menu', actions.onBackToMenu);
   bindClick('btn-resume', actions.onTogglePause);
+  bindClick('btn-pause-instructions', actions.onOpenInstructions);
   bindClick('btn-restart', actions.onRestartMission);
   bindClick('btn-pause-menu', actions.onBackToMenu);
 
@@ -365,6 +368,14 @@ export function createHudController(actions) {
     }
     if (timeoutMetaEl) {
       timeoutMetaEl.textContent = `OBJECTIVES: ${state.objectivesCollected || 0}/${state.objectivesTotal || 0}  •  SCORE: ${state.score || 0} PTS`;
+    }
+
+    const fromPause = state.returnToMode === GAME_STATE.PAUSED;
+    if (instructionsBackBtn) {
+      instructionsBackBtn.innerHTML = fromPause ? '&larr; Pause' : '&larr; Menu';
+    }
+    if (instructionsStartBtn) {
+      instructionsStartBtn.textContent = fromPause ? 'Return to Mission' : 'Start Mission';
     }
 
     show(menuScreen, state.mode === GAME_STATE.MENU);

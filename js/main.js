@@ -87,8 +87,10 @@ function bootstrap() {
   }
 
   function handleEscapeKey() {
-    if (
-      state.mode === GAME_STATE.INSTRUCTIONS ||
+    if (state.mode === GAME_STATE.INSTRUCTIONS) {
+      setGameMode(state, state.returnToMode || GAME_STATE.MENU);
+      hud.sync(state);
+    } else if (
       state.mode === GAME_STATE.LEVEL_SELECT ||
       state.mode === GAME_STATE.PAUSED ||
       state.mode === GAME_STATE.CAUGHT ||
@@ -98,8 +100,7 @@ function bootstrap() {
       goToMenu();
     } else if (state.mode === GAME_STATE.PLAYING) {
       setGameMode(state, GAME_STATE.PAUSED);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
     }
   }
 
@@ -124,9 +125,21 @@ function bootstrap() {
     onUiClick: () => audio.playUiClick(),
     onToggleSound: () => audio.toggle(),
     onOpenInstructions() {
+      state.returnToMode = state.mode === GAME_STATE.PAUSED ? GAME_STATE.PAUSED : GAME_STATE.MENU;
       setGameMode(state, GAME_STATE.INSTRUCTIONS);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
+    },
+    onInstructionsBack() {
+      setGameMode(state, state.returnToMode || GAME_STATE.MENU);
+      hud.sync(state);
+    },
+    onInstructionsPrimary() {
+      if (state.returnToMode === GAME_STATE.PAUSED) {
+        setGameMode(state, GAME_STATE.PLAYING);
+        hud.sync(state);
+      } else {
+        startMission();
+      }
     },
     onOpenLevelSelect() {
       setGameMode(state, GAME_STATE.LEVEL_SELECT);

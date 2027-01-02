@@ -98,7 +98,7 @@
 
         <!-- SCREEN: Instructions -->
         <section id="screen-instructions" class="screen-overlay is-hidden" aria-label="Instructions">
-          <div class="dialog-panel">
+          <div class="dialog-panel dialog-panel-wide">
             <div class="dialog-header">
               <div>
                 <p class="dialog-eyebrow">BRIEFING // TACTICAL GUIDE</p>
@@ -110,29 +110,47 @@
             </div>
 
             <p class="dialog-lead">
-              Study the patrol patterns inside each security sector, slip past guards and sweeping
-              vision cones undetected, and reach the extraction point.
+              <strong>GUARD PATTERN</strong> is a top-down stealth game built around observation and timing.
+              Study each guard’s patrol route, stay behind solid cover, recover every objective, and
+              reach the exit unseen.
             </p>
 
             <div class="info-grid">
               <div class="info-card">
-                <h3>Controls</h3>
+                <h3>Keyboard Controls</h3>
                 <ul class="key-list">
                   <li><kbd>W A S D</kbd> / <kbd>Arrows</kbd> <span>Move operative</span></li>
-                  <li><kbd>Shift</kbd> <span>Crouch / Move silently</span></li>
+                  <li><kbd>Shift</kbd> <span>Sneak (slower, quieter, harder to spot)</span></li>
                   <li><kbd>Space</kbd> <span>Pause / Resume mission</span></li>
-                  <li><kbd>R</kbd> <span>Restart current sector</span></li>
-                  <li><kbd>Esc</kbd> <span>Return to menu</span></li>
+                  <li><kbd>R</kbd> <span>Restart current level</span></li>
+                  <li><kbd>Esc</kbd> <span>Back / Pause / Menu</span></li>
                 </ul>
               </div>
 
               <div class="info-card">
-                <h3>Signal Legend</h3>
+                <h3>Guard Pattern Mechanic</h3>
+                <p class="info-copy">
+                  Guards follow fixed routes: <strong>WALK</strong>, <strong>WAIT</strong> (progress ring),
+                  <strong>TURN</strong>, and <strong>RETURN</strong>. Follow the dashed route line and
+                  active direction chevron to identify safe crossing windows before moving.
+                </p>
+              </div>
+
+              <div class="info-card">
+                <h3>Detection Zones &amp; Hazards</h3>
                 <ul class="legend-list">
-                  <li><span class="swatch swatch-cyan"></span> <span>Surveillance / Patrol Grid</span></li>
-                  <li><span class="swatch swatch-amber"></span> <span>Guard Vision Cone</span></li>
-                  <li><span class="swatch swatch-red"></span> <span>Security Node / Alert</span></li>
-                  <li><span class="swatch swatch-emerald"></span> <span>Extraction / Safe Zone</span></li>
+                  <li><span class="swatch swatch-amber"></span> <span><strong>Guard Cone:</strong> Blocks at walls. Turns red if you enter!</span></li>
+                  <li><span class="swatch swatch-red"></span> <span><strong>Alert / Lock Beam:</strong> Break sight behind cover immediately.</span></li>
+                  <li><span class="swatch swatch-cyan"></span> <span><strong>Shifting Barriers:</strong> Watch for <em>MOVING / CLOSING</em> warnings.</span></li>
+                </ul>
+              </div>
+
+              <div class="info-card">
+                <h3>Objectives &amp; Exit Conditions</h3>
+                <ul class="legend-list">
+                  <li><span class="swatch swatch-cyan"></span> <span>Collect all glowing keycards/intel (<strong>+100 PTS</strong> each).</span></li>
+                  <li><span class="swatch swatch-emerald"></span> <span>All objectives unlock the blast door and <strong>EXIT OPEN</strong> pad.</span></li>
+                  <li><span class="swatch swatch-amber"></span> <span>Reach the exit before any countdown timer hits <strong>00:00</strong>.</span></li>
                 </ul>
               </div>
             </div>
@@ -187,6 +205,7 @@
 
             <div class="pause-actions">
               <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+              <button id="btn-pause-instructions" class="btn btn-secondary" type="button">Instructions</button>
               <button id="btn-restart" class="btn btn-secondary" type="button">Restart</button>
               <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
             </div>
