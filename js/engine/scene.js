@@ -30,77 +30,154 @@ function getArenaGridCache() {
   off.height = h;
   const octx = off.getContext('2d');
 
-  // Rich mossy forest floor base
-  octx.fillStyle = PALETTE.arenaFill;
+  // Rich organic woodland loam & mossy grass base
+  const baseGrad = octx.createRadialGradient(w * 0.48, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.72);
+  baseGrad.addColorStop(0, '#203b28');
+  baseGrad.addColorStop(0.55, '#162b1d');
+  baseGrad.addColorStop(1, '#0b1810');
+  octx.fillStyle = baseGrad;
   octx.fillRect(0, 0, w, h);
 
-  // Soft moonlit clearing glow in center & deep woodland shadow edges
-  const glow = octx.createRadialGradient(w * 0.5, h * 0.5, 80, w * 0.5, h * 0.5, w * 0.68);
-  glow.addColorStop(0, 'rgba(74, 160, 102, 0.22)');
-  glow.addColorStop(0.55, 'rgba(22, 52, 34, 0.08)');
-  glow.addColorStop(1, 'rgba(5, 16, 10, 0.58)');
-  octx.fillStyle = glow;
-  octx.fillRect(0, 0, w, h);
-
-  // Subtle winding dirt trail bands for natural depth
-  octx.save();
-  octx.fillStyle = 'rgba(92, 68, 44, 0.16)';
-  octx.beginPath();
-  octx.ellipse(w * 0.5, h * 0.5, w * 0.44, h * 0.12, -0.04, 0, Math.PI * 2);
-  octx.fill();
-  octx.restore();
-
-  // Deterministic organic grass tufts, mossy patches, pebbles & fallen leaves
-  let seed = 1337;
+  let seed = 2027;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
-  // Soft moss patches
-  for (let i = 0; i < 48; i += 1) {
+  // Broad irregular moss & damp earth color variation
+  for (let i = 0; i < 95; i += 1) {
     const px = rand() * w;
     const py = rand() * h;
-    const pr = 18 + rand() * 34;
-    octx.fillStyle = rand() > 0.5 ? 'rgba(34, 84, 52, 0.22)' : 'rgba(13, 36, 22, 0.25)';
+    const pr = 22 + rand() * 56;
+    const patch = octx.createRadialGradient(px, py, 2, px, py, pr);
+    const tone = rand();
+    if (tone < 0.45) {
+      patch.addColorStop(0, 'rgba(34, 78, 48, 0.28)');
+    } else if (tone < 0.75) {
+      patch.addColorStop(0, 'rgba(10, 26, 16, 0.34)');
+    } else {
+      patch.addColorStop(0, 'rgba(66, 50, 34, 0.16)');
+    }
+    patch.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    octx.fillStyle = patch;
     octx.beginPath();
     octx.arc(px, py, pr, 0, Math.PI * 2);
     octx.fill();
   }
 
-  // Tiny grass blade tufts
-  octx.lineWidth = 1.25;
-  for (let i = 0; i < 140; i += 1) {
-    const gx = rand() * w;
-    const gy = rand() * h;
-    octx.strokeStyle = rand() > 0.4 ? 'rgba(74, 222, 128, 0.14)' : 'rgba(163, 230, 53, 0.1)';
+  // Winding worn forest dirt path with soft soil edge
+  octx.save();
+  octx.lineCap = 'round';
+  octx.strokeStyle = 'rgba(38, 26, 16, 0.36)';
+  octx.lineWidth = 78;
+  octx.beginPath();
+  octx.moveTo(0, h * 0.52);
+  octx.bezierCurveTo(w * 0.28, h * 0.4, w * 0.62, h * 0.64, w, h * 0.48);
+  octx.stroke();
+
+  octx.strokeStyle = 'rgba(94, 71, 47, 0.28)';
+  octx.lineWidth = 52;
+  octx.stroke();
+
+  octx.strokeStyle = 'rgba(122, 95, 66, 0.14)';
+  octx.lineWidth = 26;
+  octx.stroke();
+  octx.restore();
+
+  // Subtle dappled moonlight pools filtering through canopy
+  for (let i = 0; i < 14; i += 1) {
+    const mx = 70 + rand() * (w - 140);
+    const my = 50 + rand() * (h - 100);
+    const mr = 45 + rand() * 85;
+    const dapple = octx.createRadialGradient(mx, my, 4, mx, my, mr);
+    dapple.addColorStop(0, 'rgba(187, 247, 208, 0.08)');
+    dapple.addColorStop(1, 'rgba(187, 247, 208, 0)');
+    octx.fillStyle = dapple;
     octx.beginPath();
-    octx.moveTo(gx, gy);
-    octx.lineTo(gx - 3, gy - 6);
-    octx.moveTo(gx, gy);
-    octx.lineTo(gx + 3, gy - 5);
+    octx.arc(mx, my, mr, 0, Math.PI * 2);
+    octx.fill();
+  }
+
+  // Twigs
+  octx.strokeStyle = 'rgba(66, 46, 30, 0.42)';
+  octx.lineWidth = 1.4;
+  for (let i = 0; i < 28; i += 1) {
+    const tx = rand() * w;
+    const ty = rand() * h;
+    const ta = rand() * Math.PI * 2;
+    const tl = 8 + rand() * 14;
+    octx.beginPath();
+    octx.moveTo(tx, ty);
+    octx.lineTo(tx + Math.cos(ta) * tl, ty + Math.sin(ta) * tl);
     octx.stroke();
   }
 
-  // Fallen leaves & pebbles
-  for (let i = 0; i < 65; i += 1) {
+  // Realistic fern rosettes
+  for (let i = 0; i < 34; i += 1) {
+    const fx = rand() * w;
+    const fy = rand() * h;
+    const fronds = 5 + Math.floor(rand() * 3);
+    octx.save();
+    octx.translate(fx, fy);
+    for (let f = 0; f < fronds; f += 1) {
+      const a = (f / fronds) * Math.PI * 2 + rand() * 0.4;
+      const len = 7 + rand() * 7;
+      octx.save();
+      octx.rotate(a);
+      octx.fillStyle = f % 2 === 0 ? 'rgba(42, 108, 64, 0.36)' : 'rgba(62, 134, 78, 0.28)';
+      octx.beginPath();
+      octx.ellipse(len * 0.55, 0, len * 0.55, 2.1, 0, 0, Math.PI * 2);
+      octx.fill();
+      octx.restore();
+    }
+    octx.restore();
+  }
+
+  // Fine multi-blade grass tufts
+  octx.lineWidth = 1.15;
+  for (let i = 0; i < 220; i += 1) {
+    const gx = rand() * w;
+    const gy = rand() * h;
+    octx.strokeStyle = rand() > 0.45 ? 'rgba(74, 222, 128, 0.14)' : 'rgba(134, 239, 172, 0.09)';
+    octx.beginPath();
+    octx.moveTo(gx, gy);
+    octx.lineTo(gx - 2.5, gy - 5.5);
+    octx.moveTo(gx, gy);
+    octx.lineTo(gx + 0.8, gy - 6.5);
+    octx.moveTo(gx, gy);
+    octx.lineTo(gx + 3.2, gy - 4.8);
+    octx.stroke();
+  }
+
+  // Fallen autumn oak leaves, river pebbles & rare wildflowers
+  for (let i = 0; i < 90; i += 1) {
     const lx = rand() * w;
     const ly = rand() * h;
-    if (rand() > 0.45) {
-      octx.fillStyle = rand() > 0.5 ? 'rgba(180, 120, 62, 0.28)' : 'rgba(217, 159, 64, 0.22)';
+    const r = rand();
+    if (r < 0.48) {
+      octx.fillStyle = rand() > 0.5 ? 'rgba(166, 102, 48, 0.34)' : 'rgba(202, 138, 52, 0.26)';
       octx.beginPath();
-      octx.ellipse(lx, ly, 3.2, 1.8, rand() * Math.PI, 0, Math.PI * 2);
+      octx.ellipse(lx, ly, 3.6, 1.8, rand() * Math.PI, 0, Math.PI * 2);
+      octx.fill();
+    } else if (r < 0.86) {
+      octx.fillStyle = 'rgba(120, 130, 124, 0.22)';
+      octx.beginPath();
+      octx.ellipse(lx, ly, 2.2 + rand() * 2.2, 1.6 + rand() * 1.4, rand() * Math.PI, 0, Math.PI * 2);
       octx.fill();
     } else {
-      octx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      octx.fillStyle = 'rgba(236, 253, 245, 0.32)';
       octx.beginPath();
-      octx.arc(lx, ly, 1.5 + rand() * 2, 0, Math.PI * 2);
+      octx.arc(lx, ly, 1.5, 0, Math.PI * 2);
       octx.fill();
     }
   }
 
-  // Very subtle tactical clearing grid so movement remains super readable
-  drawGrid(octx, 0, 0, w, h, GAME_CONFIG.gridSize);
+  // Ultra-subtle woodland edge shadow vignette
+  const edge = octx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+  edge.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  edge.addColorStop(1, 'rgba(3, 10, 6, 0.52)');
+  octx.fillStyle = edge;
+  octx.fillRect(0, 0, w, h);
 
   arenaGridCache = off;
   return off;
@@ -129,45 +206,66 @@ export function renderScene(renderer, state) {
 function renderFacilityBackdrop(ctx, width, height, state) {
   const t = state.ambientTime;
 
-  // Deep moonlit forest sky gradient
+  // Deep atmospheric twilight forest sky
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-  skyGrad.addColorStop(0, '#071411');
-  skyGrad.addColorStop(0.45, '#0c241b');
-  skyGrad.addColorStop(0.78, '#133322');
-  skyGrad.addColorStop(1, '#091810');
+  skyGrad.addColorStop(0, '#05100e');
+  skyGrad.addColorStop(0.35, '#0b221a');
+  skyGrad.addColorStop(0.68, '#133524');
+  skyGrad.addColorStop(1, '#08170f');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft glowing full moon breaking through upper forest canopy
+  // Glowing full moon + atmospheric halo
   const moonX = width * 0.78;
-  const moonY = height * 0.22;
-  const moonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 260);
-  moonGlow.addColorStop(0, 'rgba(236, 253, 245, 0.32)');
-  moonGlow.addColorStop(0.28, 'rgba(134, 239, 172, 0.14)');
-  moonGlow.addColorStop(1, 'rgba(16, 42, 28, 0)');
-  ctx.fillStyle = moonGlow;
+  const moonY = height * 0.21;
+  const moonHalo = ctx.createRadialGradient(moonX, moonY, 18, moonX, moonY, 340);
+  moonHalo.addColorStop(0, 'rgba(236, 253, 245, 0.36)');
+  moonHalo.addColorStop(0.24, 'rgba(167, 243, 208, 0.15)');
+  moonHalo.addColorStop(0.55, 'rgba(16, 48, 34, 0.08)');
+  moonHalo.addColorStop(1, 'rgba(10, 26, 18, 0)');
+  ctx.fillStyle = moonHalo;
   ctx.fillRect(0, 0, width, height);
 
   ctx.beginPath();
-  ctx.arc(moonX, moonY, 44, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(236, 253, 245, 0.88)';
+  ctx.arc(moonX, moonY, 42, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(240, 253, 244, 0.92)';
   ctx.fill();
 
-  // Subtle twinkling night stars peeking above treeline
-  for (let i = 0; i < 28; i += 1) {
-    const sx = ((i * 97) % width);
-    const sy = 20 + ((i * 53) % 190);
-    const twinkle = 0.25 + 0.45 * Math.sin(t * 1.4 + i * 2.1);
-    ctx.fillStyle = `rgba(220, 252, 231, ${twinkle})`;
-    ctx.fillRect(sx, sy, 2, 2);
+  // Subtle volumetric moonlight god-rays slanting through upper canopy
+  ctx.save();
+  for (let i = 0; i < 4; i += 1) {
+    const rx = moonX - 180 - i * 165;
+    const sway = Math.sin(t * 0.2 + i) * 14;
+    const rayGrad = ctx.createLinearGradient(rx, 0, rx - 140, height * 0.85);
+    rayGrad.addColorStop(0, 'rgba(220, 252, 231, 0.075)');
+    rayGrad.addColorStop(0.5, 'rgba(134, 239, 172, 0.03)');
+    rayGrad.addColorStop(1, 'rgba(134, 239, 172, 0)');
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(rx + sway, 0);
+    ctx.lineTo(rx + 68 + sway, 0);
+    ctx.lineTo(rx - 145 + sway, height * 0.92);
+    ctx.lineTo(rx - 250 + sway, height * 0.92);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Soft twinkling stars above treeline
+  for (let i = 0; i < 32; i += 1) {
+    const sx = (i * 97) % width;
+    const sy = 16 + ((i * 53) % 180);
+    const twinkle = 0.22 + 0.45 * Math.sin(t * 1.4 + i * 2.1);
+    ctx.fillStyle = `rgba(236, 253, 245, ${twinkle})`;
+    ctx.fillRect(sx, sy, i % 4 === 0 ? 2.4 : 1.6, i % 4 === 0 ? 2.4 : 1.6);
   }
 
-  // Far misty mountain / pine ridge silhouette
-  ctx.fillStyle = '#0b2218';
+  // Far misty mountain ridge
+  ctx.fillStyle = '#0b2117';
   ctx.beginPath();
-  ctx.moveTo(0, height * 0.62);
-  for (let x = 0; x <= width; x += 48) {
-    const ridgeY = height * 0.48 + Math.sin(x * 0.008) * 36 + Math.cos(x * 0.021) * 14;
+  ctx.moveTo(0, height * 0.65);
+  for (let x = 0; x <= width; x += 42) {
+    const ridgeY = height * 0.48 + Math.sin(x * 0.007) * 38 + Math.cos(x * 0.019) * 16;
     ctx.lineTo(x, ridgeY);
   }
   ctx.lineTo(width, height);
@@ -175,95 +273,134 @@ function renderFacilityBackdrop(ctx, width, height, state) {
   ctx.closePath();
   ctx.fill();
 
-  // Layered distant pine trees
-  drawPineRow(ctx, width, height * 0.64, 15, '#0f2b1e', 1.0, 0.15, t);
+  // Distant pine ridge (soft misty green)
+  drawPineRow(ctx, width, height * 0.64, 20, '#0f2c1f', 0.95, 0.14, t, 'rgba(134, 239, 172, 0.08)');
 
-  // Winding misty forest clearing floor
-  const floorGrad = ctx.createLinearGradient(0, height * 0.62, 0, height);
-  floorGrad.addColorStop(0, '#10291c');
-  floorGrad.addColorStop(1, '#07140d');
+  // Back fog bank weaving between pine layers
+  const fog1 = Math.sin(t * 0.18) * 42;
+  const fogGrad1 = ctx.createLinearGradient(0, height * 0.5, 0, height * 0.76);
+  fogGrad1.addColorStop(0, 'rgba(167, 243, 208, 0)');
+  fogGrad1.addColorStop(0.5, 'rgba(187, 247, 208, 0.11)');
+  fogGrad1.addColorStop(1, 'rgba(167, 243, 208, 0)');
+  ctx.fillStyle = fogGrad1;
+  ctx.fillRect(fog1 - 60, height * 0.5, width + 120, height * 0.26);
+
+  // Mid pine grove
+  drawPineRow(ctx, width, height * 0.77, 13, '#0a2016', 1.32, 0.28, t, 'rgba(134, 239, 172, 0.1)');
+
+  // Forest ground clearing with subtle warm distant lantern glow
+  const floorGrad = ctx.createLinearGradient(0, height * 0.68, 0, height);
+  floorGrad.addColorStop(0, '#0f261a');
+  floorGrad.addColorStop(1, '#05100a');
   ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, height * 0.62, width, height * 0.38);
+  ctx.fillRect(0, height * 0.68, width, height * 0.32);
 
-  // Soft drifting woodland fog band
-  const fogOffset = Math.sin(t * 0.22) * 35;
-  const fogGrad = ctx.createLinearGradient(0, height * 0.56, 0, height * 0.8);
-  fogGrad.addColorStop(0, 'rgba(134, 239, 172, 0)');
-  fogGrad.addColorStop(0.5, 'rgba(187, 247, 208, 0.09)');
-  fogGrad.addColorStop(1, 'rgba(134, 239, 172, 0)');
-  ctx.fillStyle = fogGrad;
-  ctx.fillRect(fogOffset - 40, height * 0.56, width + 80, height * 0.24);
+  // Warm flickering lantern/campfire glow deep in the woods
+  const flick = 0.85 + 0.15 * Math.sin(t * 7.5);
+  const campGlow = ctx.createRadialGradient(width * 0.52, height * 0.74, 4, width * 0.52, height * 0.74, 150 * flick);
+  campGlow.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+  campGlow.addColorStop(0.5, 'rgba(217, 119, 6, 0.1)');
+  campGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = campGlow;
+  ctx.fillRect(width * 0.34, height * 0.56, width * 0.36, height * 0.36);
 
-  // Sweeping ranger flashlight beams through the trees
+  // Sweeping ranger flashlight beams through the pines
   drawSecurityCone(
     ctx,
     130,
-    height * 0.68,
-    430,
-    0.34,
-    -0.25 + Math.sin(t * 0.5) * 0.28,
-    'rgba(253, 224, 71, 0.13)',
-    'rgba(253, 224, 71, 0.28)'
+    height * 0.72,
+    460,
+    0.32,
+    -0.25 + Math.sin(t * 0.48) * 0.26,
+    'rgba(253, 224, 71, 0.14)',
+    'rgba(253, 224, 71, 0.3)'
   );
   drawSecurityCone(
     ctx,
     width - 130,
-    height * 0.72,
-    440,
-    0.32,
-    Math.PI + 0.2 + Math.sin(t * 0.42 + 1.4) * 0.26,
+    height * 0.74,
+    460,
+    0.3,
+    Math.PI + 0.22 + Math.sin(t * 0.42 + 1.4) * 0.24,
     'rgba(245, 158, 11, 0.12)',
-    'rgba(245, 158, 11, 0.25)'
+    'rgba(245, 158, 11, 0.26)'
   );
 
-  // Mid & foreground tall pine silhouettes framing left and right edges
-  drawPineRow(ctx, width, height * 0.78, 10, '#0a1f15', 1.35, 0.35, t);
-  drawPineTree(ctx, 56, height * 0.94, 290, 120, '#06130d', t * 0.5);
-  drawPineTree(ctx, 168, height * 0.98, 210, 92, '#081a11', t * 0.4 + 1);
-  drawPineTree(ctx, width - 64, height * 0.95, 305, 124, '#06130d', t * 0.45 + 2);
-  drawPineTree(ctx, width - 178, height * 0.98, 215, 96, '#081a11', t * 0.35 + 3);
+  // Foreground low drifting mist
+  const fog2 = Math.cos(t * 0.24) * 48;
+  const fogGrad2 = ctx.createLinearGradient(0, height * 0.74, 0, height);
+  fogGrad2.addColorStop(0, 'rgba(209, 250, 229, 0)');
+  fogGrad2.addColorStop(0.55, 'rgba(187, 247, 208, 0.08)');
+  fogGrad2.addColorStop(1, 'rgba(209, 250, 229, 0.02)');
+  ctx.fillStyle = fogGrad2;
+  ctx.fillRect(fog2 - 60, height * 0.74, width + 120, height * 0.26);
 
-  // Drifting golden-lime fireflies across the forest
+  // Realistic jagged tall pine silhouettes framing left & right edges
+  drawPineTree(ctx, 50, height * 0.96, 330, 140, '#05120c', Math.sin(t * 0.45) * 3.5, 'rgba(134, 239, 172, 0.1)');
+  drawPineTree(ctx, 165, height * 0.99, 240, 108, '#081b12', Math.sin(t * 0.38 + 1) * 2.5, 'rgba(134, 239, 172, 0.09)');
+  drawPineTree(ctx, width - 58, height * 0.96, 340, 146, '#05120c', Math.sin(t * 0.42 + 2) * 3.5, 'rgba(220, 252, 231, 0.14)');
+  drawPineTree(ctx, width - 178, height * 0.99, 250, 112, '#081b12', Math.sin(t * 0.35 + 3) * 2.5, 'rgba(220, 252, 231, 0.1)');
+
+  // Drifting golden-lime fireflies across the woods
   drawParticles(ctx, state.particles);
 
   // Subtle corner frame brackets in soft leaf green
   drawCornerBrackets(ctx, 28, 28, width - 56, height - 56, 22);
 }
 
-function drawPineRow(ctx, width, baseY, count, color, scale, swayAmp, time) {
+function drawPineRow(ctx, width, baseY, count, color, scale, swayAmp, time, rimColor) {
   const spacing = width / (count - 1);
   for (let i = 0; i < count; i += 1) {
-    const tx = i * spacing + Math.sin(i * 4.3) * 18;
-    const th = (120 + ((i * 37) % 75)) * scale;
-    const tw = (48 + ((i * 19) % 24)) * scale;
-    const sway = Math.sin(time * 0.7 + i * 1.3) * swayAmp * 8;
-    drawPineTree(ctx, tx, baseY + 12, th, tw, color, sway);
+    const tx = i * spacing + Math.sin(i * 4.3) * 20;
+    const th = (125 + ((i * 37) % 80)) * scale;
+    const tw = (52 + ((i * 19) % 26)) * scale;
+    const sway = Math.sin(time * 0.65 + i * 1.3) * swayAmp * 8;
+    drawPineTree(ctx, tx, baseY + 14, th, tw, color, sway, rimColor);
   }
 }
 
-function drawPineTree(ctx, x, baseY, height, width, color, sway = 0) {
+/**
+ * Draws a realistic conifer with tapered trunk and 5 jagged layered needle boughs.
+ */
+function drawPineTree(ctx, x, baseY, height, width, color, sway = 0, rimColor = null) {
   ctx.save();
   ctx.fillStyle = color;
 
-  // Trunk
-  const trunkW = Math.max(8, width * 0.14);
-  ctx.fillRect(x - trunkW / 2, baseY - height * 0.22, trunkW, height * 0.24);
+  // Slightly tapered bark trunk
+  const trunkW = Math.max(8, width * 0.12);
+  ctx.fillRect(x - trunkW / 2, baseY - height * 0.24, trunkW, height * 0.26);
 
-  // 3 stacked pine foliage tiers
-  const tiers = 3;
+  // 5 layered jagged bough tiers for natural pine silhouette
+  const tiers = 5;
   for (let i = 0; i < tiers; i += 1) {
     const progress = i / tiers;
-    const tierY = baseY - height * (0.2 + progress * 0.32);
-    const tierH = height * (0.46 - progress * 0.08);
-    const tierW = width * (1 - progress * 0.28);
-    const lean = sway * (0.35 + progress * 0.65);
+    const tierBottom = baseY - height * (0.16 + progress * 0.58);
+    const tierTop = tierBottom - height * (0.28 - progress * 0.03);
+    const halfW = (width * 0.52) * (1 - progress * 0.68);
+    const lean = sway * (0.25 + progress * 0.75);
+    const droop = 7 + (tiers - i) * 1.8;
 
     ctx.beginPath();
-    ctx.moveTo(x + lean, tierY - tierH);
-    ctx.lineTo(x - tierW / 2, tierY);
-    ctx.lineTo(x + tierW / 2, tierY);
+    ctx.moveTo(x + lean, tierTop);
+    ctx.lineTo(x + halfW * 0.65 + lean * 0.5, tierBottom - droop * 0.8);
+    ctx.lineTo(x + halfW + lean * 0.25, tierBottom);
+    ctx.lineTo(x + halfW * 0.45, tierBottom - droop * 0.35);
+    ctx.lineTo(x, tierBottom + droop * 0.2);
+    ctx.lineTo(x - halfW * 0.45, tierBottom - droop * 0.35);
+    ctx.lineTo(x - halfW + lean * 0.25, tierBottom);
+    ctx.lineTo(x - halfW * 0.65 + lean * 0.5, tierBottom - droop * 0.8);
     ctx.closePath();
     ctx.fill();
+
+    // Subtle moonlight rim highlight along right edge facing the moon
+    if (rimColor) {
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(x + lean, tierTop);
+      ctx.lineTo(x + halfW + lean * 0.25, tierBottom);
+      ctx.stroke();
+    }
   }
 
   ctx.restore();
