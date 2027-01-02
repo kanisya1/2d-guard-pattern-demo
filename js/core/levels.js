@@ -51,15 +51,15 @@ export const LEVELS = Object.freeze([
     guardPatrols: Object.freeze([
       {
         id: 'G-01',
-        speed: 88,
+        speed: 86,
         turnSpeed: 2.6,
         visionRange: 185,
         visionFov: Math.PI * 0.36,
-        defaultWait: 1.6,
+        defaultWait: 1.7,
         loop: false,
         waypoints: [
-          { x: 640, y: 148, wait: 1.6 },
-          { x: 640, y: 584, wait: 1.6 },
+          { x: 640, y: 148, wait: 1.7 },
+          { x: 640, y: 584, wait: 1.7 },
         ],
       },
     ]),
@@ -74,7 +74,7 @@ export const LEVELS = Object.freeze([
     cameras: 2,
     brief: 'Narrow corridors, shifting barriers, and 4 guards. Extract before time expires.',
     accent: '#38bdf8',
-    timeLimit: 75,
+    timeLimit: 85,
     playerSpawn: Object.freeze({ x: 118, y: 588 }),
     objectives: Object.freeze([
       { id: 'OBJ-1', x: 124, y: 124, radius: 12, label: 'KEY A' },
@@ -185,15 +185,15 @@ export const LEVELS = Object.freeze([
       },
       {
         id: 'G-03',
-        speed: 138,
-        turnSpeed: 3.8,
-        visionRange: 180,
+        speed: 126,
+        turnSpeed: 3.6,
+        visionRange: 175,
         visionFov: Math.PI * 0.32,
-        defaultWait: 0.85,
+        defaultWait: 0.95,
         loop: false,
         waypoints: [
-          { x: 574, y: 598, wait: 0.8 },
-          { x: 968, y: 598, wait: 0.9 },
+          { x: 574, y: 598, wait: 0.9 },
+          { x: 968, y: 598, wait: 1.0 },
         ],
       },
       {

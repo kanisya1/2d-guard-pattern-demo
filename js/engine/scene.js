@@ -265,6 +265,22 @@ function renderMissionArena(ctx, width, height, state) {
     drawFloatingTexts(ctx, state.floatingTexts);
   }
 
+  // Emerald completion glow vignette on mission clear
+  if (state.mode === GAME_STATE.COMPLETED) {
+    const clearVignette = ctx.createRadialGradient(
+      centerX,
+      centerY,
+      Math.min(arenaW, arenaH) * 0.25,
+      centerX,
+      centerY,
+      Math.max(arenaW, arenaH) * 0.65
+    );
+    clearVignette.addColorStop(0, 'rgba(52, 211, 153, 0)');
+    clearVignette.addColorStop(1, 'rgba(52, 211, 153, 0.24)');
+    ctx.fillStyle = clearVignette;
+    ctx.fillRect(arenaX, arenaY, arenaW, arenaH);
+  }
+
   // Red edge alert vignette as detection rises or player is spotted
   if (state.detectionLevel > 0.04 || state.alertFlash > 0.02) {
     const intensity = Math.max(state.detectionLevel * 0.42, state.alertFlash * 0.55);
