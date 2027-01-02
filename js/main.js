@@ -104,7 +104,8 @@ function bootstrap() {
       state.mode === GAME_STATE.PAUSED ||
       state.mode === GAME_STATE.CAUGHT ||
       state.mode === GAME_STATE.TIMEOUT ||
-      state.mode === GAME_STATE.COMPLETED
+      state.mode === GAME_STATE.COMPLETED ||
+      state.mode === GAME_STATE.VICTORY
     ) {
       goToMenu();
     } else if (state.mode === GAME_STATE.PLAYING) {
@@ -122,14 +123,24 @@ function bootstrap() {
       lastTutorialStage = '';
       hud.sync(state);
     } else {
-      goToMenu();
+      setGameMode(state, GAME_STATE.VICTORY);
+      hud.sync(state);
     }
+  }
+
+  function playAgain() {
+    state.selectedLevelId = LEVELS[0].id;
+    state.returnToMode = GAME_STATE.MENU;
+    resetMissionState(state, GAME_STATE.PLAYING);
+    lastTutorialStage = '';
+    hud.sync(state);
   }
 
   const hud = createHudController({
     onStartMission: startMission,
     onRestartMission: restartMission,
     onNextLevel: goToNextLevel,
+    onPlayAgain: playAgain,
     onTogglePause: togglePause,
     onBackToMenu: goToMenu,
     onUiClick: () => audio.playUiClick(),
@@ -308,7 +319,8 @@ function bootstrap() {
       state.mode !== GAME_STATE.PAUSED &&
       state.mode !== GAME_STATE.CAUGHT &&
       state.mode !== GAME_STATE.TIMEOUT &&
-      state.mode !== GAME_STATE.COMPLETED
+      state.mode !== GAME_STATE.COMPLETED &&
+      state.mode !== GAME_STATE.VICTORY
     ) {
       state.radarAngle = (state.radarAngle + dt * 0.35) % (Math.PI * 2);
     }

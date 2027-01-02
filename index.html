@@ -271,6 +271,28 @@
           </div>
         </section>
 
+        <!-- SCREEN: Final Victory Overlay -->
+        <section id="screen-victory" class="screen-overlay is-hidden" aria-label="Victory">
+          <div class="victory-panel">
+            <p class="victory-eyebrow">ALL SECTORS CLEARED // G0329</p>
+            <h2 class="victory-title">VICTORY</h2>
+            <p class="dialog-lead">
+              You infiltrated every security sector and extracted undetected.
+            </p>
+
+            <div id="victory-score-summary" class="score-breakdown" aria-label="Final score summary">
+              <!-- Populated dynamically by js/ui/hud.js -->
+            </div>
+
+            <p id="victory-total" class="victory-meta">FINAL SCORE: 0 PTS</p>
+
+            <div class="pause-actions">
+              <button id="btn-victory-replay" class="btn btn-primary" type="button">Play Again</button>
+              <button id="btn-victory-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Dynamic Tutorial Banner (Level 1) -->
         <div id="hud-tutorial" class="tutorial-banner is-hidden" role="status" aria-live="polite">
           <span class="tutorial-tag">TUTORIAL</span>

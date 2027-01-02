@@ -38,6 +38,9 @@ export function createHudController(actions) {
   const clearDetailEl = document.getElementById('clear-detail');
   const clearTimeEl = document.getElementById('clear-time');
   const nextLevelBtn = document.getElementById('btn-next-level');
+  const victoryScreen = document.getElementById('screen-victory');
+  const victorySummaryEl = document.getElementById('victory-score-summary');
+  const victoryTotalEl = document.getElementById('victory-total');
   const scoreObjEl = document.getElementById('score-obj');
   const scoreExtEl = document.getElementById('score-ext');
   const scoreStealthEl = document.getElementById('score-stealth');
@@ -148,6 +151,10 @@ export function createHudController(actions) {
   bindClick('btn-next-level', actions.onNextLevel);
   bindClick('btn-clear-retry', actions.onRestartMission);
   bindClick('btn-clear-menu', actions.onBackToMenu);
+
+  // Victory overlay buttons
+  bindClick('btn-victory-replay', actions.onPlayAgain);
+  bindClick('btn-victory-menu', actions.onBackToMenu);
 
   function sync(state) {
     const level = getSelectedLevel(state);
@@ -359,8 +366,18 @@ export function createHudController(actions) {
     if (nextLevelBtn) {
       const currentIdx = LEVELS.findIndex((l) => l.id === state.selectedLevelId);
       const hasNext = currentIdx >= 0 && currentIdx < LEVELS.length - 1;
-      nextLevelBtn.textContent = hasNext ? 'Continue' : 'Finish Mission';
+      nextLevelBtn.textContent = hasNext ? 'Continue' : 'View Victory';
       nextLevelBtn.style.display = '';
+    }
+
+    if (victorySummaryEl) {
+      victorySummaryEl.innerHTML = LEVELS.map((lvl) => {
+        const best = getBestScore(prog, lvl.id);
+        return `<div class="score-row"><span>${lvl.code} &mdash; ${lvl.name}</span><strong>${best} PTS</strong></div>`;
+      }).join('');
+    }
+    if (victoryTotalEl) {
+      victoryTotalEl.textContent = `FINAL SCORE: ${state.totalScore || 0} PTS`;
     }
 
     if (timeoutDetailEl) {
@@ -385,6 +402,7 @@ export function createHudController(actions) {
     show(detectedScreen, state.mode === GAME_STATE.CAUGHT);
     show(timeoutScreen, state.mode === GAME_STATE.TIMEOUT);
     show(clearScreen, state.mode === GAME_STATE.COMPLETED);
+    show(victoryScreen, state.mode === GAME_STATE.VICTORY);
 
     show(hudSectorEl, inMission);
     show(hudScoreEl, inMission);
