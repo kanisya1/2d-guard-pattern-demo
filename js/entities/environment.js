@@ -89,18 +89,19 @@ export function drawObjective(ctx, obj, time) {
   ctx.arc(0, 0, r + 10, 0, Math.PI * 2);
   ctx.fill();
 
+  // Glowing golden compass / woodland relic core
   ctx.save();
   ctx.rotate(Math.PI / 4 + Math.sin(time * 1.6) * 0.12);
-  ctx.fillStyle = '#0c2d48';
-  ctx.strokeStyle = '#7dd3fc';
+  ctx.fillStyle = '#422006';
+  ctx.strokeStyle = '#fde047';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44, 3);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#38bdf8';
-  ctx.shadowColor = '#38bdf8';
+  ctx.fillStyle = '#facc15';
+  ctx.shadowColor = '#facc15';
   ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.roundRect(-r * 0.32, -r * 0.32, r * 0.64, r * 0.64, 1.5);
@@ -110,8 +111,8 @@ export function drawObjective(ctx, obj, time) {
 
   ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillText(obj.label || 'INTEL', 0, r + 14);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillText(obj.label || 'RELIC', 0, r + 14);
 
   ctx.restore();
 }
@@ -177,12 +178,12 @@ export function drawMovingBarrier(ctx, barrier, time) {
   ctx.fillRect(barrier.x + 3, barrier.y + 4, barrier.w, barrier.h);
 
   const grad = ctx.createLinearGradient(barrier.x, barrier.y, barrier.x, barrier.y + barrier.h);
-  grad.addColorStop(0, barrier.warning ? '#452414' : '#263449');
-  grad.addColorStop(1, barrier.warning ? '#2a120a' : '#111a2b');
+  grad.addColorStop(0, barrier.warning ? '#5c2d12' : '#5e3c23');
+  grad.addColorStop(1, barrier.warning ? '#301408' : '#331e10');
   ctx.fillStyle = grad;
   ctx.fillRect(barrier.x, barrier.y, barrier.w, barrier.h);
 
-  ctx.strokeStyle = barrier.warning ? '#f59e0b' : '#38bdf8';
+  ctx.strokeStyle = barrier.warning ? '#f59e0b' : '#b48252';
   ctx.lineWidth = barrier.warning ? 2.2 : 1.75;
   ctx.strokeRect(barrier.x, barrier.y, barrier.w, barrier.h);
 

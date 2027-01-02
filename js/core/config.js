@@ -1,5 +1,5 @@
 /**
- * Core configuration and shared constants for G0329: GUARD PATTERN.
+ * Core configuration and shared constants for G0329: GUARD PATTERN (Forest Edition).
  */
 
 export const GAME_CONFIG = Object.freeze({
@@ -25,21 +25,21 @@ export const GAME_STATE = Object.freeze({
 });
 
 export const PALETTE = Object.freeze({
-  background: '#05080f',
-  arenaFill: '#0a111d',
-  gridMinor: 'rgba(148, 163, 184, 0.05)',
-  gridMajor: 'rgba(148, 163, 184, 0.12)',
-  blueprintWall: 'rgba(56, 189, 248, 0.14)',
-  blueprintFill: 'rgba(15, 23, 42, 0.55)',
-  arenaBorder: 'rgba(56, 189, 248, 0.38)',
-  bracket: '#38bdf8',
-  scanline: 'rgba(56, 189, 248, 0.18)',
-  radarFill: 'rgba(56, 189, 248, 0.07)',
-  radarStroke: 'rgba(56, 189, 248, 0.32)',
-  coneCyan: 'rgba(56, 189, 248, 0.15)',
+  background: '#08130d',
+  arenaFill: '#183020',
+  gridMinor: 'rgba(134, 239, 172, 0.04)',
+  gridMajor: 'rgba(187, 247, 208, 0.08)',
+  blueprintWall: 'rgba(134, 239, 172, 0.2)',
+  blueprintFill: 'rgba(16, 40, 26, 0.65)',
+  arenaBorder: 'rgba(110, 231, 183, 0.36)',
+  bracket: '#86efac',
+  scanline: 'rgba(253, 224, 71, 0.07)',
+  radarFill: 'rgba(134, 239, 172, 0.07)',
+  radarStroke: 'rgba(134, 239, 172, 0.3)',
+  coneCyan: 'rgba(253, 224, 71, 0.14)',
   coneAmber: 'rgba(245, 158, 11, 0.14)',
   beaconRed: '#f43f5e',
-  beaconCyan: '#38bdf8',
-  textPrimary: '#e2e8f0',
-  textMuted: '#64748b',
+  beaconCyan: '#fde047',
+  textPrimary: '#f0fdf4',
+  textMuted: '#86efac',
 });

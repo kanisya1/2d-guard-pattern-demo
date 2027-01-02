@@ -46,9 +46,9 @@ body {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.09), transparent 55%),
-    radial-gradient(circle at 85% 90%, rgba(244, 63, 94, 0.06), transparent 45%),
-    linear-gradient(180deg, #03060c 0%, #070d18 100%);
+    radial-gradient(circle at 50% 18%, rgba(74, 222, 128, 0.09), transparent 55%),
+    radial-gradient(circle at 82% 88%, rgba(253, 224, 71, 0.06), transparent 45%),
+    linear-gradient(180deg, #050f0a 0%, #0b1c12 100%);
 }
 
 .viewport {

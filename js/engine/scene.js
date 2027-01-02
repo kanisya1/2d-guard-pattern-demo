@@ -30,16 +30,76 @@ function getArenaGridCache() {
   off.height = h;
   const octx = off.getContext('2d');
 
-  // Base surface with subtle radial ambient lighting
+  // Rich mossy forest floor base
   octx.fillStyle = PALETTE.arenaFill;
   octx.fillRect(0, 0, w, h);
 
-  const glow = octx.createRadialGradient(w * 0.5, h * 0.5, 60, w * 0.5, h * 0.5, w * 0.65);
-  glow.addColorStop(0, 'rgba(56, 189, 248, 0.06)');
-  glow.addColorStop(1, 'rgba(3, 7, 18, 0.35)');
+  // Soft moonlit clearing glow in center & deep woodland shadow edges
+  const glow = octx.createRadialGradient(w * 0.5, h * 0.5, 80, w * 0.5, h * 0.5, w * 0.68);
+  glow.addColorStop(0, 'rgba(74, 160, 102, 0.22)');
+  glow.addColorStop(0.55, 'rgba(22, 52, 34, 0.08)');
+  glow.addColorStop(1, 'rgba(5, 16, 10, 0.58)');
   octx.fillStyle = glow;
   octx.fillRect(0, 0, w, h);
 
+  // Subtle winding dirt trail bands for natural depth
+  octx.save();
+  octx.fillStyle = 'rgba(92, 68, 44, 0.16)';
+  octx.beginPath();
+  octx.ellipse(w * 0.5, h * 0.5, w * 0.44, h * 0.12, -0.04, 0, Math.PI * 2);
+  octx.fill();
+  octx.restore();
+
+  // Deterministic organic grass tufts, mossy patches, pebbles & fallen leaves
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // Soft moss patches
+  for (let i = 0; i < 48; i += 1) {
+    const px = rand() * w;
+    const py = rand() * h;
+    const pr = 18 + rand() * 34;
+    octx.fillStyle = rand() > 0.5 ? 'rgba(34, 84, 52, 0.22)' : 'rgba(13, 36, 22, 0.25)';
+    octx.beginPath();
+    octx.arc(px, py, pr, 0, Math.PI * 2);
+    octx.fill();
+  }
+
+  // Tiny grass blade tufts
+  octx.lineWidth = 1.25;
+  for (let i = 0; i < 140; i += 1) {
+    const gx = rand() * w;
+    const gy = rand() * h;
+    octx.strokeStyle = rand() > 0.4 ? 'rgba(74, 222, 128, 0.14)' : 'rgba(163, 230, 53, 0.1)';
+    octx.beginPath();
+    octx.moveTo(gx, gy);
+    octx.lineTo(gx - 3, gy - 6);
+    octx.moveTo(gx, gy);
+    octx.lineTo(gx + 3, gy - 5);
+    octx.stroke();
+  }
+
+  // Fallen leaves & pebbles
+  for (let i = 0; i < 65; i += 1) {
+    const lx = rand() * w;
+    const ly = rand() * h;
+    if (rand() > 0.45) {
+      octx.fillStyle = rand() > 0.5 ? 'rgba(180, 120, 62, 0.28)' : 'rgba(217, 159, 64, 0.22)';
+      octx.beginPath();
+      octx.ellipse(lx, ly, 3.2, 1.8, rand() * Math.PI, 0, Math.PI * 2);
+      octx.fill();
+    } else {
+      octx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      octx.beginPath();
+      octx.arc(lx, ly, 1.5 + rand() * 2, 0, Math.PI * 2);
+      octx.fill();
+    }
+  }
+
+  // Very subtle tactical clearing grid so movement remains super readable
   drawGrid(octx, 0, 0, w, h, GAME_CONFIG.gridSize);
 
   arenaGridCache = off;
@@ -146,16 +206,16 @@ function renderFacilityBackdrop(ctx, width, height, state) {
   // Outer frame corner brackets
   drawCornerBrackets(ctx, 28, 28, width - 56, height - 56, 22);
 
-  // Subtle floorplan labels
+  // Subtle moonlit forest labels
   ctx.save();
   ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-  ctx.fillStyle = 'rgba(148, 163, 184, 0.34)';
+  ctx.fillStyle = 'rgba(134, 239, 172, 0.36)';
   ctx.textAlign = 'left';
-  ctx.fillText('CAM-A1 // NORTH WING', 110, 110);
-  ctx.fillText('ACCESS GATE // RESTRICTED', 110, 628);
+  ctx.fillText('NORTH PINE RIDGE', 110, 110);
+  ctx.fillText('OLD RANGER GATE', 110, 628);
   ctx.textAlign = 'right';
-  ctx.fillText('CAM-B4 // EAST CORRIDOR', width - 110, 110);
-  ctx.fillText('VAULT SECTOR // ARMED', width - 110, 628);
+  ctx.fillText('EAST TIMBER TRAIL', width - 110, 110);
+  ctx.fillText('DEEP WOODS // PATROLLED', width - 110, 628);
   ctx.restore();
 }
 
@@ -385,40 +445,100 @@ function drawSpawnMarker(ctx, x, y, color) {
 function drawObstacles(ctx, obstacles) {
   ctx.save();
   for (const obs of obstacles) {
-    // Drop shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-    ctx.fillRect(obs.x + 5, obs.y + 6, obs.w, obs.h);
+    const label = (obs.label || '').toUpperCase();
+    const isWood = label === 'SERVER' || label === 'CONSOLE' || label === 'RELAY' || label === 'CORE' || label === 'LOCKER';
+    const isTreeCover = label === 'COVER' || label === 'CONTAINMENT' || label === 'POWER' || label === 'VAULT A' || label === 'VAULT B';
 
-    // Metallic dark slate body
-    const grad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.h);
-    grad.addColorStop(0, '#1e293b');
-    grad.addColorStop(1, '#0f172a');
-    ctx.fillStyle = grad;
-    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    // Soft woodland drop shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
+    ctx.fillRect(obs.x + 6, obs.y + 7, obs.w, obs.h);
 
-    // Inner inset frame
-    if (obs.w > 24 && obs.h > 24) {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    if (isWood) {
+      // Timber ranger outpost / wooden crates
+      const grad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.h);
+      grad.addColorStop(0, '#5c3d2e');
+      grad.addColorStop(1, '#3b261c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+      // Horizontal timber plank seams
+      ctx.strokeStyle = 'rgba(20, 12, 8, 0.45)';
+      ctx.lineWidth = 1.2;
+      for (let py = obs.y + 18; py < obs.y + obs.h - 4; py += 18) {
+        ctx.beginPath();
+        ctx.moveTo(obs.x, py);
+        ctx.lineTo(obs.x + obs.w, py);
+        ctx.stroke();
+      }
+
+      // Mossy corner accent + crisp outline
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.16)';
+      ctx.fillRect(obs.x, obs.y, obs.w, 4);
+      ctx.strokeStyle = '#9a6b49';
+      ctx.lineWidth = 1.75;
+      ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+    } else if (isTreeCover) {
+      // Dense layered pine/bush canopy hedge matching exact hitbox
+      ctx.fillStyle = '#143321';
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+      const step = 36;
+      for (let ty = obs.y + 18; ty <= obs.y + obs.h - 10; ty += step) {
+        for (let tx = obs.x + 18; tx <= obs.x + obs.w - 10; tx += step) {
+          ctx.fillStyle = '#1b472d';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#26613d';
+          ctx.beginPath();
+          ctx.arc(tx - 3, ty - 3, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(134, 239, 172, 0.18)';
+          ctx.beginPath();
+          ctx.arc(tx - 6, ty - 6, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+    } else {
+      // Mossy forest stone wall / ancient boulder barrier
+      const grad = ctx.createLinearGradient(obs.x, obs.y, obs.x, obs.y + obs.h);
+      grad.addColorStop(0, '#475551');
+      grad.addColorStop(1, '#26302d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+      // Stone block mortar seams
+      ctx.strokeStyle = 'rgba(15, 23, 20, 0.45)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(obs.x + 5, obs.y + 5, obs.w - 10, obs.h - 10);
+      for (let px = obs.x + 36; px < obs.x + obs.w - 6; px += 36) {
+        ctx.beginPath();
+        ctx.moveTo(px, obs.y);
+        ctx.lineTo(px, obs.y + obs.h);
+        ctx.stroke();
+      }
+
+      // Mossy green top edge
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.24)';
+      ctx.fillRect(obs.x, obs.y, obs.w, 5);
+
+      ctx.strokeStyle = 'rgba(134, 239, 172, 0.36)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
     }
 
-    // Top highlight bevel
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-    ctx.fillRect(obs.x, obs.y, obs.w, 3);
-
-    // Crisp outer border
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
-
-    // Optional label on larger structures
+    // Subtle engraved woodland tag for readability
     if (obs.label && obs.w >= 56 && obs.h >= 40) {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
-      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = 'rgba(220, 252, 231, 0.45)';
+      ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(obs.label, obs.x + obs.w / 2, obs.y + obs.h / 2);
+      ctx.fillText(isTreeCover ? 'THICKET' : isWood ? 'CABIN' : 'STONE', obs.x + obs.w / 2, obs.y + obs.h / 2);
       ctx.textBaseline = 'alphabetic';
     }
   }
@@ -533,9 +653,15 @@ function drawSecurityNode(ctx, x, y, color, time, phase) {
 function drawParticles(ctx, particles) {
   ctx.save();
   for (const p of particles) {
+    // Glowing golden-lime forest fireflies
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(253, 224, 71, ${p.alpha * 0.28})`;
+    ctx.fill();
+
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(125, 211, 252, ${p.alpha})`;
+    ctx.fillStyle = `rgba(217, 249, 157, ${Math.min(0.9, p.alpha * 1.45)})`;
     ctx.fill();
   }
   ctx.restore();
