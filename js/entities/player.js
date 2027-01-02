@@ -180,7 +180,7 @@ export function drawPlayer(ctx, player, time, hasShield = false) {
   ctx.fill();
   ctx.stroke();
 
-  // --- HUMAN HEAD (skin, ears, nose, hair) ---
+  // --- HUMAN HEAD (thief: skin, ears, black domino eye mask, knit beanie) ---
   // Ears
   ctx.fillStyle = '#dfb086';
   ctx.beginPath();
@@ -197,33 +197,39 @@ export function drawPlayer(ctx, player, time, hasShield = false) {
   ctx.fill();
   ctx.stroke();
 
-  // Subtle nose bridge peeking forward for clear human direction
+  // Classic black thief domino eye mask across eyes
+  ctx.fillStyle = '#09090b';
+  ctx.beginPath();
+  ctx.roundRect(4.8, -5.6, 3.8, 11.2, 2);
+  ctx.fill();
+
+  // Eyes gleaming subtly through mask
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(7.1, -2.4, 1.0, 0, Math.PI * 2);
+  ctx.arc(7.1, 2.4, 1.0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle nose peeking forward
   ctx.fillStyle = '#e2ae84';
   ctx.beginPath();
-  ctx.ellipse(9.1, 0, 1.7, 1.35, 0, 0, Math.PI * 2);
+  ctx.ellipse(9.1, 0, 1.5, 1.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Eyes looking straight ahead
-  ctx.fillStyle = '#0f172a';
+  // Dark knit burglar beanie cap
+  ctx.fillStyle = outfit.hair || '#18181b';
   ctx.beginPath();
-  ctx.arc(7.1, -2.3, 0.9, 0, Math.PI * 2);
-  ctx.arc(7.1, 2.3, 0.9, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Short dark swept human hair covering top/back of head
-  ctx.fillStyle = outfit.hair;
-  ctx.beginPath();
-  ctx.arc(1.2, 0, 7.1, Math.PI * 0.42, Math.PI * 1.58);
-  ctx.quadraticCurveTo(6.2, -3.5, 6.4, 0);
-  ctx.quadraticCurveTo(6.2, 3.5, 1.2 + Math.cos(Math.PI * 0.42) * 7.1, Math.sin(Math.PI * 0.42) * 7.1);
+  ctx.arc(1.2, 0, 7.2, Math.PI * 0.42, Math.PI * 1.58);
+  ctx.quadraticCurveTo(5.6, -3.5, 5.8, 0);
+  ctx.quadraticCurveTo(5.6, 3.5, 1.2 + Math.cos(Math.PI * 0.42) * 7.2, Math.sin(Math.PI * 0.42) * 7.2);
   ctx.closePath();
   ctx.fill();
 
-  // Soft hair sheen highlight
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-  ctx.lineWidth = 1.2;
+  // Beanie knit fold rim
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(0.4, -1.2, 4.4, Math.PI * 0.78, Math.PI * 1.35);
+  ctx.arc(1.6, 0, 6.2, Math.PI * 0.62, Math.PI * 1.38);
   ctx.stroke();
 
   ctx.restore();

@@ -1,5 +1,5 @@
 /**
- * Core configuration and shared constants for G0329: GUARD PATTERN (Forest Edition).
+ * Core configuration and shared constants for G0329: GUARD PATTERN (Museum Heist Edition).
  */
 
 export const GAME_CONFIG = Object.freeze({
@@ -27,21 +27,21 @@ export const GAME_STATE = Object.freeze({
 });
 
 export const PALETTE = Object.freeze({
-  background: '#08130d',
-  arenaFill: '#183020',
-  gridMinor: 'rgba(134, 239, 172, 0.04)',
-  gridMajor: 'rgba(187, 247, 208, 0.08)',
-  blueprintWall: 'rgba(134, 239, 172, 0.2)',
-  blueprintFill: 'rgba(16, 40, 26, 0.65)',
-  arenaBorder: 'rgba(110, 231, 183, 0.36)',
-  bracket: '#86efac',
-  scanline: 'rgba(253, 224, 71, 0.07)',
-  radarFill: 'rgba(134, 239, 172, 0.07)',
-  radarStroke: 'rgba(134, 239, 172, 0.3)',
+  background: '#0b0e18',
+  arenaFill: '#1b1f2c',
+  gridMinor: 'rgba(255, 255, 255, 0.04)',
+  gridMajor: 'rgba(212, 175, 55, 0.12)',
+  blueprintWall: 'rgba(212, 175, 55, 0.25)',
+  blueprintFill: 'rgba(30, 34, 48, 0.72)',
+  arenaBorder: 'rgba(212, 175, 55, 0.48)',
+  bracket: '#d4af37',
+  scanline: 'rgba(250, 204, 21, 0.06)',
+  radarFill: 'rgba(212, 175, 55, 0.08)',
+  radarStroke: 'rgba(212, 175, 55, 0.35)',
   coneCyan: 'rgba(253, 224, 71, 0.14)',
-  coneAmber: 'rgba(245, 158, 11, 0.14)',
-  beaconRed: '#f43f5e',
-  beaconCyan: '#fde047',
-  textPrimary: '#f0fdf4',
-  textMuted: '#86efac',
+  coneAmber: 'rgba(245, 158, 11, 0.15)',
+  beaconRed: '#ef4444',
+  beaconCyan: '#3b82f6',
+  textPrimary: '#fefce8',
+  textMuted: '#d4af37',
 });

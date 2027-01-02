@@ -331,21 +331,23 @@ export function drawGuard(ctx, guard, time) {
   ctx.arc(18, 10.5, 1.7, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- UNIFORMED TORSO / SECURITY JACKET ---
-  ctx.fillStyle = isAlert ? '#4c1d2c' : '#1e3a5f';
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 1.5;
+  // --- UNIFORMED TORSO / POLICE OFFICER JACKET ---
+  const policeFlash = isAlert && Math.floor(time * 10) % 2 === 0;
+  ctx.fillStyle = isAlert ? (policeFlash ? '#7f1d1d' : '#1e3a8a') : '#1d3a6d';
+  ctx.strokeStyle = isAlert ? (policeFlash ? '#ef4444' : '#3b82f6') : '#60a5fa';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(-1, 0, 9.8, 13.8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Officer shoulder epaulets & gold trim
+  // Police shoulder epaulets & flashing siren pip when alerted
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(-3.5, -13.2, 6, 4.2);
   ctx.fillRect(-3.5, 9, 6, 4.2);
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = isAlert ? '#ef4444' : '#cbd5e1';
   ctx.fillRect(-1.2, -13, 1.6, 3.8);
+  ctx.fillStyle = isAlert ? '#3b82f6' : '#cbd5e1';
   ctx.fillRect(-1.2, 9.2, 1.6, 3.8);
 
   // Subtle shirt collar peek
