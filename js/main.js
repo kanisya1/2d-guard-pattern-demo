@@ -1,5 +1,5 @@
 import { GAME_CONFIG, GAME_STATE } from './core/config.js';
-import { LEVELS } from './core/levels.js';
+import { LEVELS, ARENA_BOUNDS } from './core/levels.js';
 import {
   createGameState,
   resetMissionState,
@@ -17,13 +17,12 @@ import { updateGuardPatrols } from './systems/patrol.js';
 import { updateDetection } from './systems/detection.js';
 import { updateObjectivesAndExit, updateFloatingTexts } from './systems/objectives.js';
 import { updateShiftingGeometry } from './systems/geometry.js';
+import { getSolidColliders, resolveEntityCollisions } from './systems/collision.js';
 import { updateSecurityCameras } from './entities/camera.js';
 import { createAudioEngine } from './systems/audio.js';
-import { getSolidColliders, resolveEntityCollisions } from './systems/collision.js';
-import { ARENA_BOUNDS } from './core/levels.js';
 
 /**
- * Bootstrap G0329: GUARD PATTERN (Phase 2: Main Menu & Interface).
+ * Bootstrap G0329: GUARD PATTERN.
  */
 function bootstrap() {
   const canvas = document.getElementById('game-canvas');
@@ -34,6 +33,7 @@ function bootstrap() {
   const state = createGameState();
   const renderer = createRenderer(canvas);
   const audio = createAudioEngine();
+  let lastTutorialStage = '';
 
   // Safely unlock Web Audio on first user interaction
   const unlockOnce = () => {
@@ -44,33 +44,42 @@ function bootstrap() {
   window.addEventListener('pointerdown', unlockOnce);
   window.addEventListener('keydown', unlockOnce);
 
+  function getTutorialStage() {
+    if (state.mode !== GAME_STATE.PLAYING || state.selectedLevelId !== 'sec-01') return '';
+    if (state.detectionLevel > 0.1) return 'alert';
+    if (state.exitUnlocked) return 'exit';
+    if (state.entities.player && state.entities.player.x > 400) return 'cross';
+    return 'start';
+  }
+
   function goToMenu() {
+    state.returnToMode = GAME_STATE.MENU;
     setGameMode(state, GAME_STATE.MENU);
-    hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+    hud.sync(state);
   }
 
   function startMission() {
+    state.returnToMode = GAME_STATE.MENU;
     resetMissionState(state, GAME_STATE.PLAYING);
-    hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+    lastTutorialStage = '';
+    hud.sync(state);
   }
 
   function restartMission() {
+    state.returnToMode = GAME_STATE.MENU;
     resetMissionState(state, GAME_STATE.PLAYING);
-    hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+    lastTutorialStage = '';
+    hud.sync(state);
   }
 
   function togglePause() {
     if (state.mode === GAME_STATE.PLAYING) {
       setGameMode(state, GAME_STATE.PAUSED);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
     } else if (state.mode === GAME_STATE.PAUSED) {
+      state.returnToMode = GAME_STATE.MENU;
       setGameMode(state, GAME_STATE.PLAYING);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
     }
   }
 
@@ -108,9 +117,10 @@ function bootstrap() {
     const currentIdx = LEVELS.findIndex((lvl) => lvl.id === state.selectedLevelId);
     if (currentIdx >= 0 && currentIdx < LEVELS.length - 1) {
       selectLevel(state, LEVELS[currentIdx + 1].id);
+      state.returnToMode = GAME_STATE.MENU;
       resetMissionState(state, GAME_STATE.PLAYING);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      lastTutorialStage = '';
+      hud.sync(state);
     } else {
       goToMenu();
     }
@@ -135,6 +145,7 @@ function bootstrap() {
     },
     onInstructionsPrimary() {
       if (state.returnToMode === GAME_STATE.PAUSED) {
+        state.returnToMode = GAME_STATE.MENU;
         setGameMode(state, GAME_STATE.PLAYING);
         hud.sync(state);
       } else {
@@ -142,9 +153,9 @@ function bootstrap() {
       }
     },
     onOpenLevelSelect() {
+      state.returnToMode = GAME_STATE.MENU;
       setGameMode(state, GAME_STATE.LEVEL_SELECT);
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
     },
     onSelectLevel(levelId) {
       if (selectLevel(state, levelId)) {
@@ -192,10 +203,6 @@ function bootstrap() {
     }
   }
 
-  function levelNeedsTutorialRefresh(currentState) {
-    return currentState.selectedLevelId === 'sec-01';
-  }
-
   function update(dt, timestamp) {
     // Live FPS readout sampled every 500ms
     state.frameCount += 1;
@@ -207,8 +214,7 @@ function bootstrap() {
       state.fps = Math.round((state.frameCount * 1000) / elapsedMs);
       state.frameCount = 0;
       state.lastFpsSample = timestamp;
-      hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+      hud.sync(state);
     }
 
     // Continuous ambient animations for the security-facility theme
@@ -217,6 +223,7 @@ function bootstrap() {
     updateSecurityCameras(state.entities.cameras, state.ambientTime);
 
     if (state.mode === GAME_STATE.PLAYING) {
+      const prevElapsed = state.elapsedTime;
       state.elapsedTime += dt;
       state.radarAngle = (state.radarAngle + dt * 1.1) % (Math.PI * 2);
 
@@ -231,15 +238,11 @@ function bootstrap() {
         if (state.timeRemaining <= 0) {
           state.mode = GAME_STATE.TIMEOUT;
           audio.playTimeout();
-          hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+          hud.sync(state);
           return;
         }
-      } else {
-        const prevFloor = Math.floor(state.elapsedTime - dt);
-        if (Math.floor(state.elapsedTime) !== prevFloor) {
-          timerChanged = true;
-        }
+      } else if (Math.floor(state.elapsedTime) !== Math.floor(prevElapsed)) {
+        timerChanged = true;
       }
 
       // Tick status toast banner
@@ -262,11 +265,13 @@ function bootstrap() {
       }
       updateGuardPatrols(state, dt);
       updateFloatingTexts(state, dt);
+
       const prevLevel = state.detectionLevel;
       const prevNearby = state.guardNearby;
       const prevObjectives = state.objectivesCollected;
       const prevExitOpen = state.exitUnlocked;
       const objChanged = updateObjectivesAndExit(state);
+
       if (state.objectivesCollected > prevObjectives) {
         audio.playObjective();
       }
@@ -276,23 +281,28 @@ function bootstrap() {
       if (state.mode === GAME_STATE.COMPLETED) {
         audio.playComplete();
       }
+
       const spotted = state.mode === GAME_STATE.PLAYING ? updateDetection(state, dt) : false;
       if (spotted) {
         audio.playCaught();
       } else if (state.detectionLevel > 0.15 && state.detectionLevel > prevLevel) {
         audio.playAlertPing(state.detectionLevel);
       }
+
+      const tutorialStage = getTutorialStage();
+      const tutorialChanged = tutorialStage !== lastTutorialStage;
+      if (tutorialChanged) lastTutorialStage = tutorialStage;
+
       if (
         timerChanged ||
         toastChanged ||
         objChanged ||
         spotted ||
+        tutorialChanged ||
         state.guardNearby !== prevNearby ||
-        Math.abs(state.detectionLevel - prevLevel) > 0.005 ||
-        levelNeedsTutorialRefresh(state)
+        Math.abs(state.detectionLevel - prevLevel) > 0.005
       ) {
-        hud.updateSoundButton(audio.isEnabled());
-  hud.sync(state);
+        hud.sync(state);
       }
     } else if (
       state.mode !== GAME_STATE.PAUSED &&
