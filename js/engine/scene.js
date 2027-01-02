@@ -129,93 +129,143 @@ export function renderScene(renderer, state) {
 function renderFacilityBackdrop(ctx, width, height, state) {
   const t = state.ambientTime;
 
-  // Subtle vignette glow
-  const bgGlow = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.45,
-    60,
-    width * 0.5,
-    height * 0.5,
-    width * 0.65
-  );
-  bgGlow.addColorStop(0, 'rgba(14, 116, 144, 0.14)');
-  bgGlow.addColorStop(0.55, 'rgba(15, 23, 42, 0.12)');
-  bgGlow.addColorStop(1, 'rgba(3, 7, 18, 0.85)');
-  ctx.fillStyle = bgGlow;
+  // Deep moonlit forest sky gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+  skyGrad.addColorStop(0, '#071411');
+  skyGrad.addColorStop(0.45, '#0c241b');
+  skyGrad.addColorStop(0.78, '#133322');
+  skyGrad.addColorStop(1, '#091810');
+  ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Blueprint grid
-  drawGrid(ctx, 0, 0, width, height, GAME_CONFIG.gridSize);
+  // Soft glowing full moon breaking through upper forest canopy
+  const moonX = width * 0.78;
+  const moonY = height * 0.22;
+  const moonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 260);
+  moonGlow.addColorStop(0, 'rgba(236, 253, 245, 0.32)');
+  moonGlow.addColorStop(0.28, 'rgba(134, 239, 172, 0.14)');
+  moonGlow.addColorStop(1, 'rgba(16, 42, 28, 0)');
+  ctx.fillStyle = moonGlow;
+  ctx.fillRect(0, 0, width, height);
 
-  // Facility floorplan blueprint rooms & corridors
-  drawFacilityFloorplan(ctx);
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 44, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(236, 253, 245, 0.88)';
+  ctx.fill();
 
-  // Sweeping security vision cones
+  // Subtle twinkling night stars peeking above treeline
+  for (let i = 0; i < 28; i += 1) {
+    const sx = ((i * 97) % width);
+    const sy = 20 + ((i * 53) % 190);
+    const twinkle = 0.25 + 0.45 * Math.sin(t * 1.4 + i * 2.1);
+    ctx.fillStyle = `rgba(220, 252, 231, ${twinkle})`;
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  // Far misty mountain / pine ridge silhouette
+  ctx.fillStyle = '#0b2218';
+  ctx.beginPath();
+  ctx.moveTo(0, height * 0.62);
+  for (let x = 0; x <= width; x += 48) {
+    const ridgeY = height * 0.48 + Math.sin(x * 0.008) * 36 + Math.cos(x * 0.021) * 14;
+    ctx.lineTo(x, ridgeY);
+  }
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.closePath();
+  ctx.fill();
+
+  // Layered distant pine trees
+  drawPineRow(ctx, width, height * 0.64, 15, '#0f2b1e', 1.0, 0.15, t);
+
+  // Winding misty forest clearing floor
+  const floorGrad = ctx.createLinearGradient(0, height * 0.62, 0, height);
+  floorGrad.addColorStop(0, '#10291c');
+  floorGrad.addColorStop(1, '#07140d');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, height * 0.62, width, height * 0.38);
+
+  // Soft drifting woodland fog band
+  const fogOffset = Math.sin(t * 0.22) * 35;
+  const fogGrad = ctx.createLinearGradient(0, height * 0.56, 0, height * 0.8);
+  fogGrad.addColorStop(0, 'rgba(134, 239, 172, 0)');
+  fogGrad.addColorStop(0.5, 'rgba(187, 247, 208, 0.09)');
+  fogGrad.addColorStop(1, 'rgba(134, 239, 172, 0)');
+  ctx.fillStyle = fogGrad;
+  ctx.fillRect(fogOffset - 40, height * 0.56, width + 80, height * 0.24);
+
+  // Sweeping ranger flashlight beams through the trees
   drawSecurityCone(
     ctx,
-    180,
-    160,
-    360,
-    0.52,
-    0.35 + Math.sin(t * 0.55) * 0.48,
-    PALETTE.coneCyan,
-    'rgba(56, 189, 248, 0.35)'
+    130,
+    height * 0.68,
+    430,
+    0.34,
+    -0.25 + Math.sin(t * 0.5) * 0.28,
+    'rgba(253, 224, 71, 0.13)',
+    'rgba(253, 224, 71, 0.28)'
   );
   drawSecurityCone(
     ctx,
-    1100,
-    560,
-    390,
-    0.48,
-    Math.PI + 0.35 + Math.sin(t * 0.42 + 1.4) * 0.52,
-    PALETTE.coneAmber,
-    'rgba(245, 158, 11, 0.32)'
-  );
-  drawSecurityCone(
-    ctx,
-    1080,
-    150,
-    290,
-    0.42,
-    Math.PI * 0.72 + Math.cos(t * 0.38) * 0.38,
-    PALETTE.coneCyan,
-    'rgba(56, 189, 248, 0.25)'
+    width - 130,
+    height * 0.72,
+    440,
+    0.32,
+    Math.PI + 0.2 + Math.sin(t * 0.42 + 1.4) * 0.26,
+    'rgba(245, 158, 11, 0.12)',
+    'rgba(245, 158, 11, 0.25)'
   );
 
-  // Center radar ring behind menu card
-  drawRadarSweep(ctx, width * 0.5, height * 0.5, 270, state.radarAngle);
+  // Mid & foreground tall pine silhouettes framing left and right edges
+  drawPineRow(ctx, width, height * 0.78, 10, '#0a1f15', 1.35, 0.35, t);
+  drawPineTree(ctx, 56, height * 0.94, 290, 120, '#06130d', t * 0.5);
+  drawPineTree(ctx, 168, height * 0.98, 210, 92, '#081a11', t * 0.4 + 1);
+  drawPineTree(ctx, width - 64, height * 0.95, 305, 124, '#06130d', t * 0.45 + 2);
+  drawPineTree(ctx, width - 178, height * 0.98, 215, 96, '#081a11', t * 0.35 + 3);
 
-  // Pulsing security nodes / camera mounts
-  drawSecurityNode(ctx, 180, 160, PALETTE.beaconCyan, t, 0);
-  drawSecurityNode(ctx, 1100, 560, PALETTE.beaconRed, t, 1.2);
-  drawSecurityNode(ctx, 1080, 150, PALETTE.beaconCyan, t, 2.5);
-  drawSecurityNode(ctx, 210, 560, PALETTE.beaconRed, t, 0.7);
-
-  // Drifting ambient signal particles
+  // Drifting golden-lime fireflies across the forest
   drawParticles(ctx, state.particles);
 
-  // Slow vertical tactical scanline
-  const scanY = ((t * 58) % (height + 120)) - 60;
-  const scanGrad = ctx.createLinearGradient(0, scanY - 40, 0, scanY + 40);
-  scanGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-  scanGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.11)');
-  scanGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-  ctx.fillStyle = scanGrad;
-  ctx.fillRect(0, scanY - 40, width, 80);
-
-  // Outer frame corner brackets
+  // Subtle corner frame brackets in soft leaf green
   drawCornerBrackets(ctx, 28, 28, width - 56, height - 56, 22);
+}
 
-  // Subtle moonlit forest labels
+function drawPineRow(ctx, width, baseY, count, color, scale, swayAmp, time) {
+  const spacing = width / (count - 1);
+  for (let i = 0; i < count; i += 1) {
+    const tx = i * spacing + Math.sin(i * 4.3) * 18;
+    const th = (120 + ((i * 37) % 75)) * scale;
+    const tw = (48 + ((i * 19) % 24)) * scale;
+    const sway = Math.sin(time * 0.7 + i * 1.3) * swayAmp * 8;
+    drawPineTree(ctx, tx, baseY + 12, th, tw, color, sway);
+  }
+}
+
+function drawPineTree(ctx, x, baseY, height, width, color, sway = 0) {
   ctx.save();
-  ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-  ctx.fillStyle = 'rgba(134, 239, 172, 0.36)';
-  ctx.textAlign = 'left';
-  ctx.fillText('NORTH PINE RIDGE', 110, 110);
-  ctx.fillText('OLD RANGER GATE', 110, 628);
-  ctx.textAlign = 'right';
-  ctx.fillText('EAST TIMBER TRAIL', width - 110, 110);
-  ctx.fillText('DEEP WOODS // PATROLLED', width - 110, 628);
+  ctx.fillStyle = color;
+
+  // Trunk
+  const trunkW = Math.max(8, width * 0.14);
+  ctx.fillRect(x - trunkW / 2, baseY - height * 0.22, trunkW, height * 0.24);
+
+  // 3 stacked pine foliage tiers
+  const tiers = 3;
+  for (let i = 0; i < tiers; i += 1) {
+    const progress = i / tiers;
+    const tierY = baseY - height * (0.2 + progress * 0.32);
+    const tierH = height * (0.46 - progress * 0.08);
+    const tierW = width * (1 - progress * 0.28);
+    const lean = sway * (0.35 + progress * 0.65);
+
+    ctx.beginPath();
+    ctx.moveTo(x + lean, tierY - tierH);
+    ctx.lineTo(x - tierW / 2, tierY);
+    ctx.lineTo(x + tierW / 2, tierY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   ctx.restore();
 }
 
